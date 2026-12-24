@@ -39,9 +39,7 @@ class PublishOutboxMessages extends Command
 
         foreach ($messages as $message) {
             try {
-                ProcessFileJob::dispatch(
-                    $message->file_uuid
-                )->onQueue('file-processing');
+                ProcessFileJob::dispatch($message->file_uuid);
 
                 $message->update([
                     'published_at' => now(),
