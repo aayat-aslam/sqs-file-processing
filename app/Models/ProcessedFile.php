@@ -20,6 +20,7 @@ class ProcessedFile extends Model
     {
         return [
             'processed_at' => 'datetime',
+            'processing_until' => 'datetime',
         ];
     }
 }
