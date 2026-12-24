@@ -7,6 +7,7 @@ use App\Models\ProcessedFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class FileApiTest extends TestCase
@@ -24,9 +25,9 @@ class FileApiTest extends TestCase
     {
         $response = $this->postJson('/api/files', [
             'file' => UploadedFile::fake()->create('report.pdf', 100),
-        ]);
+        ], ['Idempotency-Key' => (string) Str::uuid()]);
 
-        $response->assertAccepted()->assertJsonPath('status', 'pending');
+        $response->assertAccepted()->assertJsonPath('data.status', 'pending');
 
         $file = ProcessedFile::sole();
 
@@ -34,22 +35,59 @@ class FileApiTest extends TestCase
         $this->assertSame(1, OutboxMessage::where('file_uuid', $file->file_uuid)->count());
     }
 
+    public function test_upload_requires_uuid_idempotency_key(): void
+    {
+        $this->postJson('/api/files', [
+            'file' => UploadedFile::fake()->create('report.pdf', 100),
+        ], ['Idempotency-Key' => 'not-a-uuid'])->assertUnprocessable();
+
+        $this->assertSame(0, ProcessedFile::count());
+        $this->assertSame([], Storage::disk('s3')->allFiles());
+    }
+
     public function test_upload_with_same_idempotency_key_returns_existing_file(): void
     {
-        $headers = ['Idempotency-Key' => 'upload-key-123'];
+        $headers = ['Idempotency-Key' => (string) Str::uuid()];
+        $file = UploadedFile::fake()->createWithContent('report.txt', 'same contents');
 
-        $first = $this->postJson('/api/files', [
-            'file' => UploadedFile::fake()->create('report.pdf', 100),
-        ], $headers)->assertAccepted();
+        $first = $this->postJson('/api/files', ['file' => $file], $headers)->assertAccepted();
 
-        $second = $this->postJson('/api/files', [
-            'file' => UploadedFile::fake()->create('report.pdf', 100),
-        ], $headers)->assertOk();
+        $second = $this->postJson('/api/files', ['file' => $file], $headers)->assertOk();
 
-        $this->assertSame($first->json('file_uuid'), $second->json('file_uuid'));
+        $this->assertSame($first->json('data.file_uuid'), $second->json('data.file_uuid'));
         $this->assertSame(1, ProcessedFile::count());
         $this->assertSame(1, OutboxMessage::count());
         $this->assertCount(1, Storage::disk('s3')->allFiles());
+    }
+
+    public function test_upload_with_same_idempotency_key_but_different_file_is_rejected(): void
+    {
+        $headers = ['Idempotency-Key' => (string) Str::uuid()];
+
+        $this->postJson('/api/files', [
+            'file' => UploadedFile::fake()->createWithContent('a.txt', 'first file'),
+        ], $headers)->assertAccepted();
+
+        $this->postJson('/api/files', [
+            'file' => UploadedFile::fake()->createWithContent('b.txt', 'second file'),
+        ], $headers)->assertConflict();
+
+        $this->assertSame(1, ProcessedFile::count());
+        $this->assertCount(1, Storage::disk('s3')->allFiles());
+    }
+
+    public function test_upload_uses_server_generated_uuid_for_storage_path(): void
+    {
+        $key = (string) Str::uuid();
+
+        $this->postJson('/api/files', [
+            'file' => UploadedFile::fake()->create('report.pdf', 100),
+        ], ['Idempotency-Key' => $key])->assertAccepted();
+
+        $file = ProcessedFile::sole();
+
+        $this->assertNotSame($key, $file->file_uuid);
+        $this->assertSame("uploads/{$file->file_uuid}/original", $file->s3_path);
     }
 
     public function test_index_lists_files_newest_first(): void
@@ -80,6 +118,7 @@ class FileApiTest extends TestCase
         );
 
         $file = ProcessedFile::factory()->completed()->create();
+        Storage::disk('s3')->put($file->processedPath(), 'result');
 
         $this->getJson("/api/files/{$file->file_uuid}/download")
             ->assertOk()

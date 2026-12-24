@@ -3,8 +3,6 @@ import { useRef, useState } from "react";
 import { Upload, File, X, CheckCircle } from "lucide-react";
 import { uploadFile } from "../api/fileApi";
 
-const idempotencyKeyRef = useRef(null);
-
 const PENDING_UPLOAD_STORAGE_KEY = "pendingUpload";
 
 const fingerprintOf = (file) =>
@@ -51,10 +49,9 @@ export default function FileUpload({ onUploaded }) {
     const handleFile = (selectedFile) => {
         if (!selectedFile) return;
 
+        // A different file gets a different key from idempotencyKeyFor(),
+        // because the key is tied to the file's name, size and lastModified.
         setFile(selectedFile);
-
-        // New logical upload gets a new key.
-        idempotencyKeyRef.current = crypto.randomUUID();
 
         setProgress(0);
         setUploaded(false);
@@ -68,11 +65,14 @@ export default function FileUpload({ onUploaded }) {
         setError("");
 
         try {
+            // Reuses the stored key when retrying the same file, even after a reload.
             const response = await uploadFile(
                 file,
-                idempotencyKeyRef.current,
+                idempotencyKeyFor(file),
                 setProgress
             );
+
+            sessionStorage.removeItem(PENDING_UPLOAD_STORAGE_KEY);
 
             setUploaded(true);
             onUploaded(response.data);

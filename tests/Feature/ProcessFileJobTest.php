@@ -7,8 +7,8 @@ use App\Models\ProcessedFile;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use League\Flysystem\UnableToReadFile;
 use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 class ProcessFileJobTest extends TestCase
@@ -70,7 +70,7 @@ class ProcessFileJobTest extends TestCase
         try {
             (new ProcessFileJob($file->file_uuid))->handle();
             $this->fail('Expected the missing S3 object to throw.');
-        } catch (UnableToReadFile) {
+        } catch (RuntimeException) {
             // Expected.
         }
 

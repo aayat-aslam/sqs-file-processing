@@ -11,6 +11,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 class ProcessFileJob implements ShouldQueue
@@ -132,21 +133,22 @@ class ProcessFileJob implements ShouldQueue
     {
         $disk = Storage::disk('s3');
 
-        if (!$disk->exists($file->s3_path)) {
-            throw new \RuntimeException('Original S3 file not found.');
+        if (! $disk->exists($file->s3_path)) {
+            throw new RuntimeException('Original S3 file not found.');
         }
 
         $contents = $disk->get($file->s3_path);
 
-        $outputPath = "processed/{$file->file_uuid}/result.txt";
-
+        // Example processing: deterministic output, so every retry writes the same key.
+        // The s3 disk throws if the write fails.
         $disk->put(
-            $outputPath,
-            'Processed successfully. Size: ' . strlen($contents)
+            $file->processedPath(),
+            'Processed successfully. Size: '.strlen($contents)
         );
 
-        $file->update([
-            'processed_path' => $outputPath,
+        Log::info('File processing completed', [
+            'file_uuid' => $file->file_uuid,
+            'output_path' => $file->processedPath(),
         ]);
     }
 

@@ -14,6 +14,7 @@ class ProcessedFile extends Model
     protected $fillable = [
         'file_uuid',
         'idempotency_key',
+        'file_checksum',
         'original_name',
         's3_path',
         'status',

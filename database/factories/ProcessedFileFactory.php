@@ -22,6 +22,8 @@ class ProcessedFileFactory extends Factory
 
         return [
             'file_uuid' => $fileUuid,
+            'idempotency_key' => (string) Str::uuid(),
+            'file_checksum' => hash('sha256', $fileUuid),
             'original_name' => fake()->word().'.pdf',
             's3_path' => "uploads/{$fileUuid}/original",
             'status' => 'pending',
