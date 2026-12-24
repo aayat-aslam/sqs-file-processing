@@ -4,8 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths">
-      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="feat: Add SQS configuration to .env.example and update README for project clarity">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -53,61 +54,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.8293195458144416" />
-      <entry key="MS500" value="1.9632618940201478" />
-      <entry key="S2" value="1.9906861581012825" />
-      <entry key="S5" value="1.9962640014981925" />
-      <entry key="S10" value="1.9981302527717475" />
-      <entry key="S30" value="1.9993763620805294" />
-      <entry key="S60" value="1.9996885105450053" />
-      <entry key="M2" value="2.0017820617740885" />
-      <entry key="M5" value="2.484504869138611" />
-      <entry key="M10" value="6.171640072706335" />
-      <entry key="M15" value="11.944391946578289" />
-      <entry key="M30" value="35.555880113046165" />
-      <entry key="H1" value="85.5293179219165" />
-      <entry key="H2" value="148.58374549774686" />
-      <entry key="H4" value="201.452986793499" />
-      <entry key="D1" value="263.1617992417947" />
-      <entry key="W1" value="275.82237391438593" />
+      <entry key="MS100" value="1.5200603065391702" />
+      <entry key="MS500" value="3.6472020718472837" />
+      <entry key="S2" value="8.57833650011755" />
+      <entry key="S5" value="12.118660746480927" />
+      <entry key="S10" value="13.856966981606714" />
+      <entry key="S30" value="15.234567933459711" />
+      <entry key="S60" value="15.610473759152994" />
+      <entry key="M2" value="15.80626833668091" />
+      <entry key="M5" value="16.09951125107683" />
+      <entry key="M10" value="17.614819119394124" />
+      <entry key="M15" value="20.939414801699662" />
+      <entry key="M30" value="38.91260764614486" />
+      <entry key="H1" value="84.6720362431388" />
+      <entry key="H2" value="149.14163123821467" />
+      <entry key="H4" value="206.69821267469857" />
+      <entry key="D1" value="276.7665217209809" />
+      <entry key="W1" value="291.46232446522157" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="3.500687967875196E-279" />
-      <entry key="S30" value="1.5183939592140305E-93" />
-      <entry key="S60" value="3.8966574897134993E-47" />
-      <entry key="M2" value="6.242321274745068E-24" />
-      <entry key="M5" value="5.225627478103259E-10" />
-      <entry key="M10" value="2.2859631401453693E-5" />
-      <entry key="M15" value="8.054640267020199E-4" />
-      <entry key="M30" value="0.028380698136268985" />
-      <entry key="H1" value="0.1684657179852001" />
-      <entry key="H2" value="0.4104457552286296" />
-      <entry key="H4" value="0.6406604055415216" />
-      <entry key="D1" value="0.9284773507784896" />
-      <entry key="W1" value="0.9894546686146457" />
+      <entry key="S10" value="1.732065754E-313" />
+      <entry key="S30" value="5.574271594932499E-105" />
+      <entry key="S60" value="7.466104469489092E-53" />
+      <entry key="M2" value="8.64066228334904E-27" />
+      <entry key="M5" value="3.755076702667034E-11" />
+      <entry key="M10" value="6.127868065377261E-6" />
+      <entry key="M15" value="3.3486745191106665E-4" />
+      <entry key="M30" value="0.018299383921626097" />
+      <entry key="H1" value="0.13527521547432872" />
+      <entry key="H2" value="0.3677977915571665" />
+      <entry key="H4" value="0.6064633472495787" />
+      <entry key="D1" value="0.9200273961657534" />
+      <entry key="W1" value="0.9881632081710393" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9776447080861002" />
-      <entry key="MS500" value="1.5588823977934028" />
-      <entry key="S2" value="1.866960841173558" />
-      <entry key="S5" value="1.944650623154379" />
-      <entry key="S10" value="1.971956540879409" />
-      <entry key="S30" value="1.990568974037068" />
-      <entry key="S60" value="1.9952743847709316" />
-      <entry key="M2" value="1.9995723063544744" />
-      <entry key="M5" value="2.4836086408021028" />
-      <entry key="M10" value="6.171152149829564" />
-      <entry key="M15" value="11.944775521480638" />
-      <entry key="M30" value="35.58380724588005" />
-      <entry key="H1" value="85.69719831487807" />
-      <entry key="H2" value="148.9936339978491" />
-      <entry key="H4" value="202.0932496822709" />
-      <entry key="D1" value="264.0901862834613" />
-      <entry key="W1" value="276.81181496322483" />
+      <entry key="MS100" value="1.4557503386164645" />
+      <entry key="MS500" value="3.538799555089552" />
+      <entry key="S2" value="8.47544787584912" />
+      <entry key="S5" value="12.06239828445709" />
+      <entry key="S10" value="13.825598497189036" />
+      <entry key="S30" value="15.223307469719744" />
+      <entry key="S60" value="15.604737107334012" />
+      <entry key="M2" value="15.80336988941762" />
+      <entry key="M5" value="16.09828213726653" />
+      <entry key="M10" value="17.61410487057763" />
+      <entry key="M15" value="20.939185057452537" />
+      <entry key="M30" value="38.930419849978406" />
+      <entry key="H1" value="84.80674405710343" />
+      <entry key="H2" value="149.5088809718565" />
+      <entry key="H4" value="207.30427536924924" />
+      <entry key="D1" value="277.686455570576" />
+      <entry key="W1" value="292.4504734914801" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -292,7 +293,7 @@
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
       <workItem from="1798104413826" duration="7194000" />
-      <workItem from="1798127271420" duration="2489000" />
+      <workItem from="1798127271420" duration="3489000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -374,7 +375,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798130588203</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="feat: Add SQS configuration to .env.example and update README for project clarity">
+      <option name="closed" value="true" />
+      <created>1798131062732</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1798131062732</updated>
+    </task>
+    <option name="localTasksCounter" value="12" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -391,6 +400,7 @@
     <MESSAGE value="Laravel File Handle: feat: Add file upload route to API using FileUploadController" />
     <MESSAGE value="Files: feat: Add file listing, download, retry and frontend with idempotent uploads&#10;&#10;Backend&#10;- Add GET /api/files, GET /api/files/{uuid}, GET /api/files/{uuid}/download&#10;  (temporary S3 URL) and POST /api/files/{uuid}/retry&#10;- Require a UUID Idempotency-Key on upload; repeat requests return the&#10;  existing file, and a mismatched checksum is rejected with 409&#10;- Store file_checksum and idempotency_key on processed_files&#10;- Enable 'throw' on the s3 disk so S3 failures surface instead of&#10;  being silently ignored&#10;- Make processing_until fillable and prevent silently discarded&#10;  attributes outside production&#10;- Drop duplicate deliveries while another worker holds the processing&#10;  lease instead of releasing them (lease 150s &lt; retry_after 180s)&#10;- Raise database queue retry_after default to 180s&#10;- Fix down() of the processing_until migration&#10;- Add CORS config for the Vite dev server&#10;&#10;Docker&#10;- Add scheduler service running schedule:work for outbox:publish&#10;- Only the app container runs composer install and migrations;&#10;  queue and scheduler wait for it to be healthy&#10;&#10;Frontend&#10;- Add React + Vite app for uploading, listing, downloading and&#10;  retrying files&#10;&#10;Tests&#10;- Add feature tests for the file API and ProcessFileJob" />
     <MESSAGE value="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths" />
-    <option name="LAST_COMMIT_MESSAGE" value="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths" />
+    <MESSAGE value="feat: Add SQS configuration to .env.example and update README for project clarity" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: Add SQS configuration to .env.example and update README for project clarity" />
   </component>
 </project>

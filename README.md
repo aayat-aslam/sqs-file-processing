@@ -576,7 +576,7 @@ vendor/bin/pint
 | Start everything | `docker compose up -d` |
 | Stop everything | `docker compose down` |
 | Stop and **delete the database** | `docker compose down -v` |
-| Rebuild after changing the Dockerfile | `docker compose up -d --build` |
+| Rebuild after changing anything in `docker/php/` or after `git pull` | `docker compose up -d --build` |
 | Run an Artisan command | `docker compose exec app php artisan <command>` |
 | Run migrations | `docker compose exec app php artisan migrate` |
 | Open a shell in the app container | `docker compose exec app bash` |
@@ -595,6 +595,7 @@ vendor/bin/pint
 
 **Files stay `Pending` forever**
 The scheduler is not running. Check `docker compose ps` for the `scheduler` service, or run `php artisan schedule:work`. You can publish immediately with `php artisan outbox:publish`.
+If `queue` and `scheduler` are stuck in `Created` and `app` stays `health: starting`, the Docker image is out of date (the startup script is baked into it). Run `docker compose up -d --build`.
 
 **Files go `Pending` → `Processing` and then `Failed`**
 Read the error shown in the list or in `storage/logs/laravel.log`. The usual causes are wrong AWS credentials, a wrong bucket or region, or missing IAM permissions.

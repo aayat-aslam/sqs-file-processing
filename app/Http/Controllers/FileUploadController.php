@@ -12,6 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Throwable;
 
 class FileUploadController extends Controller
@@ -115,7 +116,7 @@ class FileUploadController extends Controller
     }
 
     /**
-     * Generate a temporary download URL.
+     * Generate a temporary download URL for the original uploaded file.
      */
     public function download(string $uuid): JsonResponse
     {
@@ -129,14 +130,26 @@ class FileUploadController extends Controller
 
         $disk = Storage::disk('s3');
 
-        if (! $disk->exists($file->processedPath())) {
+        if (! $disk->exists($file->s3_path)) {
             return response()->json([
-                'message' => 'Processed file not found in S3.',
+                'message' => 'Original file not found in S3.',
             ], 404);
         }
 
+        // Header-safe version of the name the user uploaded.
+        $filename = str_replace(['/', '\\', '%'], '_', $file->original_name) ?: 'download';
+
+        // Signed with Content-Disposition: attachment, so the browser saves the
+        // original file under its original name instead of displaying it.
         return response()->json([
-            'download_url' => $disk->temporaryUrl($file->processedPath(), now()->addMinutes(10)),
+            'download_url' => $disk->temporaryUrl($file->s3_path, now()->addMinutes(10), [
+                'ResponseContentDisposition' => HeaderUtils::makeDisposition(
+                    HeaderUtils::DISPOSITION_ATTACHMENT,
+                    $filename,
+                    Str::ascii($filename) ?: 'download',
+                ),
+            ]),
+            'filename' => $filename,
         ]);
     }
 

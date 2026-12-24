@@ -30,21 +30,18 @@ export default function FileList({ refreshKey }) {
     }, [fetchFiles, refreshKey]);
 
     const handleDownload = async (uuid) => {
-        // Open the tab synchronously, while still inside the click, so popup
-        // blockers allow it; point it at the signed URL once it arrives.
-        const downloadWindow = window.open("", "_blank");
-
         try {
             const response = await getFileDownloadUrl(uuid);
 
-            if (downloadWindow) {
-                downloadWindow.opener = null;
-                downloadWindow.location.href = response.data.download_url;
-            } else {
-                window.location.assign(response.data.download_url);
-            }
+            // The signed URL is served with Content-Disposition: attachment, so
+            // the browser saves the file and this page stays open.
+            const link = document.createElement("a");
+            link.href = response.data.download_url;
+            link.download = response.data.filename ?? "";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
         } catch {
-            downloadWindow?.close();
             alert("Unable to download file.");
         }
     };
