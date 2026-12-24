@@ -1,0 +1,96 @@
+x-db-env: &db-env
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: 3306
+  DB_DATABASE: ${DOCKER_DB_DATABASE:-sqs_file_processing}
+  DB_USERNAME: ${DOCKER_DB_USERNAME:-laravel}
+  DB_PASSWORD: ${DOCKER_DB_PASSWORD:-secret}
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile
+    args:
+      UID: ${DOCKER_UID:-1000}
+      GID: ${DOCKER_GID:-1000}
+  image: sqs-file-processing-app
+  volumes:
+    - .:/var/www/html
+  environment:
+    <<: *db-env
+  depends_on:
+    mysql:
+      condition: service_healthy
+  networks:
+    - sqs
+
+services:
+  app:
+    <<: *app
+    environment:
+      <<: *db-env
+      RUN_MIGRATIONS: "true"
+    restart: unless-stopped
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
+    depends_on:
+      app:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${DOCKER_APP_PORT:-8000}:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - sqs
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "${DOCKER_DB_PORT:-3306}:3306"
+    environment:
+      MYSQL_DATABASE: ${DOCKER_DB_DATABASE:-sqs_file_processing}
+      MYSQL_USER: ${DOCKER_DB_USERNAME:-laravel}
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DOCKER_DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - sqs
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:latest
+    ports:
+      - "${DOCKER_ADMINER_PORT:-8080}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+      ADMINER_DESIGN: pepa-linha-dark
+    depends_on:
+      - mysql
+    networks:
+      - sqs
+    restart: unless-stopped
+
+networks:
+  sqs:
+    driver: bridge
+
+volumes:
+  mysql-data:
