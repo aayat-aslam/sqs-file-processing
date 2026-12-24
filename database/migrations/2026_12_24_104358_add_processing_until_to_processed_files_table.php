@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('processed_files', function ($table) {
+        Schema::table('processed_files', function (Blueprint $table) {
             $table->timestamp('processing_until')->nullable();
         });
     }
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('processed_files', function (Blueprint $table) {
-            //
+            $table->dropColumn('processing_until');
         });
     }
 };

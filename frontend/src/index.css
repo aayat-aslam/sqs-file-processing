@@ -1,0 +1,184 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background: #f4f6fb;
+    color: #1e293b;
+}
+
+button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 600;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.header {
+    margin-bottom: 30px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #2563eb;
+}
+
+.brand h1 {
+    margin: 0;
+    color: #172554;
+}
+
+.brand p {
+    margin: 5px 0;
+    color: #64748b;
+}
+
+.upload-card,
+.file-list {
+    background: white;
+    padding: 28px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.04);
+}
+
+.upload-card {
+    text-align: center;
+}
+
+.upload-icon {
+    color: #2563eb;
+}
+
+.select-button {
+    background: #eff6ff;
+    color: #2563eb;
+    margin: 10px;
+}
+
+.upload-button {
+    display: block;
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    margin-top: 20px;
+}
+
+.selected-file,
+.file-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.file-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.file-info small {
+    display: block;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.progress-container {
+    margin-top: 20px;
+}
+
+.progress-bar {
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #2563eb;
+    transition: width .2s;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-heading button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 7px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.processing {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.failed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.success {
+    color: #15803d;
+}
+
+.error {
+    color: #dc2626;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 10px auto;
+        padding: 12px;
+    }
+
+    .file-row {
+        flex-wrap: wrap;
+    }
+}

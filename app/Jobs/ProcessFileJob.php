@@ -11,6 +11,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 class ProcessFileJob implements ShouldQueue
@@ -22,6 +23,15 @@ class ProcessFileJob implements ShouldQueue
     public int $timeout = 120;
 
     public int $backoff = 30;
+
+    /**
+     * How long a worker owns a file once it claims it.
+     *
+     * Longer than $timeout so a running worker never loses its lease, and
+     * shorter than the queue's retry_after (180s) / SQS visibility timeout so
+     * a redelivered message from a crashed worker finds the lease expired.
+     */
+    public const LEASE_SECONDS = 150;
 
     public function __construct(
         public string $fileUuid
@@ -53,7 +63,7 @@ class ProcessFileJob implements ShouldQueue
             $file->update([
                 'status' => 'processing',
                 'attempts' => $file->attempts + 1,
-                'processing_until' => now()->addMinutes(3),
+                'processing_until' => now()->addSeconds(self::LEASE_SECONDS),
                 'error_message' => null,
             ]);
 
@@ -69,8 +79,13 @@ class ProcessFileJob implements ShouldQueue
         }
 
         if ($file === 'busy') {
-            // Do not acknowledge while another worker may still be working.
-            $this->release(30);
+            // Another worker holds the lease. Drop this duplicate delivery: if that
+            // worker dies, its own message is redelivered after the lease expires.
+            // Releasing here would burn attempts and could mark the file failed
+            // while it is still being processed.
+            Log::info('Duplicate file message skipped while another worker holds the lease', [
+                'file_uuid' => $this->fileUuid,
+            ]);
 
             return;
         }
@@ -116,21 +131,24 @@ class ProcessFileJob implements ShouldQueue
 
     private function processFile(ProcessedFile $file): void
     {
-        // Read original file from S3.
-        $contents = Storage::disk('s3')->get($file->s3_path);
+        $disk = Storage::disk('s3');
 
-        // Example processing: generate deterministic output.
-        $processedPath = "processed/{$file->file_uuid}/result.txt";
+        if (! $disk->exists($file->s3_path)) {
+            throw new RuntimeException('Original S3 file not found.');
+        }
 
-        // Use the same output key for every retry.
-        Storage::disk('s3')->put(
-            $processedPath,
-            'File processed successfully: ' . strlen($contents)
+        $contents = $disk->get($file->s3_path);
+
+        // Example processing: deterministic output, so every retry writes the same key.
+        // The s3 disk throws if the write fails.
+        $disk->put(
+            $file->processedPath(),
+            'Processed successfully. Size: '.strlen($contents)
         );
 
         Log::info('File processing completed', [
             'file_uuid' => $file->file_uuid,
-            'output_path' => $processedPath,
+            'output_path' => $file->processedPath(),
         ]);
     }
 

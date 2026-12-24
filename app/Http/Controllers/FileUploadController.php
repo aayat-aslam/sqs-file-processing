@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProcessedFileResource;
 use App\Models\OutboxMessage;
 use App\Models\ProcessedFile;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -13,61 +16,194 @@ use Throwable;
 
 class FileUploadController extends Controller
 {
+    /**
+     * Upload file and create an Outbox message.
+     */
     public function store(Request $request): JsonResponse
     {
         $request->validate([
             'file' => ['required', 'file', 'max:10240'],
         ]);
 
+        $key = $request->header('Idempotency-Key');
+
+        if (! $key || ! Str::isUuid($key)) {
+            return response()->json([
+                'message' => 'Valid Idempotency-Key required.',
+            ], 422);
+        }
+
         $uploadedFile = $request->file('file');
 
-        $fileUuid = (string) Str::uuid();
+        $checksum = hash_file('sha256', $uploadedFile->getRealPath());
 
-        // Deterministic S3 path.
-        $s3Path = "uploads/{$fileUuid}/original";
+        $existing = ProcessedFile::where('idempotency_key', $key)->first();
 
-        // Step 1: Upload to S3.
-        Storage::disk('s3')->putFileAs(
-            "uploads/{$fileUuid}",
-            $uploadedFile,
-            'original'
-        );
+        if ($existing) {
+            return $this->existingUploadResponse($existing, $checksum);
+        }
+
+        // Server-generated, so concurrent requests reusing a key never share an S3 object.
+        $uuid = (string) Str::uuid();
+        $path = "uploads/{$uuid}/original";
+
+        // Save the file to S3. The s3 disk throws if the write fails.
+        Storage::disk('s3')->putFileAs("uploads/{$uuid}", $uploadedFile, 'original');
 
         try {
-            // Step 2: Save file and outbox message atomically.
-            $file = DB::transaction(function () use (
-                $fileUuid,
-                $s3Path,
-                $uploadedFile
-            ) {
+            $file = DB::transaction(function () use ($key, $uuid, $checksum, $uploadedFile, $path): ProcessedFile {
                 $file = ProcessedFile::create([
-                    'file_uuid' => $fileUuid,
+                    'file_uuid' => $uuid,
+                    'idempotency_key' => $key,
+                    'file_checksum' => $checksum,
                     'original_name' => $uploadedFile->getClientOriginalName(),
-                    's3_path' => $s3Path,
+                    's3_path' => $path,
                     'status' => 'pending',
                 ]);
 
                 OutboxMessage::create([
                     'message_uuid' => (string) Str::uuid(),
-                    'file_uuid' => $fileUuid,
+                    'file_uuid' => $uuid,
                     'payload' => [
-                        'file_uuid' => $fileUuid,
+                        'file_uuid' => $uuid,
                     ],
                 ]);
 
                 return $file;
             });
+        } catch (UniqueConstraintViolationException $exception) {
+            // A concurrent request with the same key won the race; this object is unused.
+            $this->deleteUploadedObject($path);
+
+            $existing = ProcessedFile::where('idempotency_key', $key)->first();
+
+            if ($existing) {
+                return $this->existingUploadResponse($existing, $checksum);
+            }
+
+            throw $exception;
         } catch (Throwable $exception) {
-            // Best-effort cleanup of the S3 object.
-            Storage::disk('s3')->delete($s3Path);
+            $this->deleteUploadedObject($path);
 
             throw $exception;
         }
 
         return response()->json([
             'message' => 'File uploaded successfully.',
-            'file_uuid' => $file->file_uuid,
-            'status' => $file->status,
+            'data' => new ProcessedFileResource($file),
         ], 202);
+    }
+
+    /**
+     * List uploaded files.
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return ProcessedFileResource::collection(
+            ProcessedFile::query()->latest('id')->paginate(20)
+        );
+    }
+
+    /**
+     * Get individual file information.
+     */
+    public function show(string $uuid): ProcessedFileResource
+    {
+        return new ProcessedFileResource(
+            ProcessedFile::where('file_uuid', $uuid)->firstOrFail()
+        );
+    }
+
+    /**
+     * Generate a temporary download URL.
+     */
+    public function download(string $uuid): JsonResponse
+    {
+        $file = ProcessedFile::where('file_uuid', $uuid)->firstOrFail();
+
+        if ($file->status !== 'completed') {
+            return response()->json([
+                'message' => 'Processed file is not available.',
+            ], 409);
+        }
+
+        $disk = Storage::disk('s3');
+
+        if (! $disk->exists($file->processedPath())) {
+            return response()->json([
+                'message' => 'Processed file not found in S3.',
+            ], 404);
+        }
+
+        return response()->json([
+            'download_url' => $disk->temporaryUrl($file->processedPath(), now()->addMinutes(10)),
+        ]);
+    }
+
+    /**
+     * Retry failed file processing.
+     */
+    public function retry(string $uuid): JsonResponse
+    {
+        $file = DB::transaction(function () use ($uuid): ?ProcessedFile {
+            $file = ProcessedFile::where('file_uuid', $uuid)->lockForUpdate()->firstOrFail();
+
+            if ($file->status !== 'failed') {
+                return null;
+            }
+
+            $file->update([
+                'status' => 'pending',
+                'error_message' => null,
+                'processing_until' => null,
+            ]);
+
+            OutboxMessage::create([
+                'message_uuid' => (string) Str::uuid(),
+                'file_uuid' => $uuid,
+                'payload' => [
+                    'file_uuid' => $uuid,
+                ],
+            ]);
+
+            return $file;
+        });
+
+        if (! $file) {
+            return response()->json([
+                'message' => 'Only failed files can be retried.',
+            ], 409);
+        }
+
+        return response()->json([
+            'message' => 'File queued for retry.',
+            'data' => new ProcessedFileResource($file),
+        ], 202);
+    }
+
+    private function existingUploadResponse(ProcessedFile $file, string $checksum): JsonResponse
+    {
+        if (! hash_equals((string) $file->file_checksum, $checksum)) {
+            return response()->json([
+                'message' => 'Idempotency key belongs to another file.',
+            ], 409);
+        }
+
+        return response()->json([
+            'message' => 'Upload request already exists.',
+            'data' => new ProcessedFileResource($file),
+        ], 200);
+    }
+
+    /**
+     * Best-effort cleanup of an S3 object that has no database record.
+     */
+    private function deleteUploadedObject(string $path): void
+    {
+        try {
+            Storage::disk('s3')->delete($path);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 }
