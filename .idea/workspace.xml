@@ -4,10 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="auto create file of ide have been added">
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Laravel File Handle: handle permanent failures">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/composer.json" beforeDir="false" afterPath="$PROJECT_DIR$/composer.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/composer.lock" beforeDir="false" afterPath="$PROJECT_DIR$/composer.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Console/Commands/PublishOutboxMessages.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Console/Commands/PublishOutboxMessages.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bootstrap/app.php" beforeDir="false" afterPath="$PROJECT_DIR$/bootstrap/app.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/routes/console.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/console.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/routes/routes/api.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/api.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,6 +23,13 @@
   <component name="EmbeddingIndexingInfo">
     <option name="cachedIndexableFilesCount" value="66" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="PHP File" />
+      </list>
+    </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
@@ -48,61 +57,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.4276151123775538" />
-      <entry key="MS500" value="3.3925798422468745" />
-      <entry key="S2" value="7.292142790497381" />
-      <entry key="S5" value="13.031008111055904" />
-      <entry key="S10" value="20.073564015937517" />
-      <entry key="S30" value="38.61832781518278" />
-      <entry key="S60" value="53.67440176118111" />
-      <entry key="M2" value="66.60703216678336" />
-      <entry key="M5" value="78.6101702130936" />
-      <entry key="M10" value="86.91343303959383" />
-      <entry key="M15" value="96.32759935185562" />
-      <entry key="M30" value="124.99324394446045" />
-      <entry key="H1" value="159.28739708021507" />
-      <entry key="H2" value="186.50559391175875" />
-      <entry key="H4" value="203.7490572672034" />
-      <entry key="D1" value="220.39427052008762" />
-      <entry key="W1" value="223.47894206878186" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0000007092655403" />
+      <entry key="S10" value="1.0014390474097947" />
+      <entry key="S30" value="1.2345745211507262" />
+      <entry key="S60" value="1.8865723121679179" />
+      <entry key="M2" value="3.2743260107005487" />
+      <entry key="M5" value="8.729707468380562" />
+      <entry key="M10" value="17.20797234414099" />
+      <entry key="M15" value="25.319689431925955" />
+      <entry key="M30" value="53.593601344043805" />
+      <entry key="H1" value="105.377827426859" />
+      <entry key="H2" value="163.50301847985082" />
+      <entry key="H4" value="208.84621292321933" />
+      <entry key="D1" value="259.2123811971654" />
+      <entry key="W1" value="269.2770270321525" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="1.249261212922387E-202" />
-      <entry key="S10" value="1.1177035442917718E-101" />
-      <entry key="S30" value="2.2358476594873254E-34" />
-      <entry key="S60" value="1.4952751116391003E-17" />
-      <entry key="M2" value="3.866878730499698E-9" />
-      <entry key="M5" value="4.314636577855161E-4" />
-      <entry key="M10" value="0.020771703295240786" />
-      <entry key="M15" value="0.07556396536897791" />
-      <entry key="M30" value="0.2748890055440159" />
-      <entry key="H1" value="0.5242985843429446" />
-      <entry key="H2" value="0.7240846527464486" />
-      <entry key="H4" value="0.8509316381158034" />
-      <entry key="D1" value="0.9734547722641793" />
-      <entry key="W1" value="0.9961639601646161" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="1.3196929486494778E-235" />
+      <entry key="S30" value="5.091248542080815E-79" />
+      <entry key="S60" value="7.135298551624042E-40" />
+      <entry key="M2" value="2.6711979618935067E-20" />
+      <entry key="M5" value="1.4814344163803007E-8" />
+      <entry key="M10" value="1.2171419047836228E-4" />
+      <entry key="M15" value="0.0024559949904208855" />
+      <entry key="M30" value="0.04955799623088982" />
+      <entry key="H1" value="0.22261625329451978" />
+      <entry key="H2" value="0.4718222687564883" />
+      <entry key="H4" value="0.686893200400532" />
+      <entry key="D1" value="0.9393228119779603" />
+      <entry key="W1" value="0.9910975668322214" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.3492504755077706" />
-      <entry key="MS500" value="3.3470082068231424" />
-      <entry key="S2" value="7.268104151281555" />
-      <entry key="S5" value="13.01509442145704" />
-      <entry key="S10" value="20.06151312407389" />
-      <entry key="S30" value="38.60829195759117" />
-      <entry key="S60" value="53.66617396932044" />
-      <entry key="M2" value="66.60102469022142" />
-      <entry key="M5" value="78.60711415576547" />
-      <entry key="M10" value="86.93195559662003" />
-      <entry key="M15" value="96.40123043718597" />
-      <entry key="M30" value="125.26647514250962" />
-      <entry key="H1" value="159.81044516846026" />
-      <entry key="H2" value="187.22888483568073" />
-      <entry key="H4" value="204.59953851538535" />
-      <entry key="D1" value="221.36764160197328" />
-      <entry key="W1" value="224.47509384464658" />
+      <entry key="MS100" value="0.9794202975869268" />
+      <entry key="MS500" value="0.9958497530944581" />
+      <entry key="S2" value="0.998960819551523" />
+      <entry key="S5" value="0.9995849070923651" />
+      <entry key="S10" value="1.0012307733519792" />
+      <entry key="S30" value="1.2344855880157346" />
+      <entry key="S60" value="1.8864990923294558" />
+      <entry key="M2" value="3.2742328869615163" />
+      <entry key="M5" value="8.729472092818357" />
+      <entry key="M10" value="17.20777826471374" />
+      <entry key="M15" value="25.321790654113414" />
+      <entry key="M30" value="53.64264102534127" />
+      <entry key="H1" value="105.5997757423297" />
+      <entry key="H2" value="163.97424659157258" />
+      <entry key="H4" value="209.53270170806618" />
+      <entry key="D1" value="260.1516160906044" />
+      <entry key="W1" value="270.268111444406" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -222,6 +231,12 @@
       <path value="$PROJECT_DIR$/vendor/mtdowling/jmespath.php" />
       <path value="$PROJECT_DIR$/vendor/aws/aws-sdk-php" />
       <path value="$PROJECT_DIR$/vendor/league/flysystem-aws-s3-v3" />
+      <path value="$PROJECT_DIR$/vendor/laravel/roster" />
+      <path value="$PROJECT_DIR$/vendor/laravel/boost" />
+      <path value="$PROJECT_DIR$/vendor/symfony/yaml" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php83" />
+      <path value="$PROJECT_DIR$/vendor/orchestra/sidekick" />
+      <path value="$PROJECT_DIR$/vendor/laravel/mcp" />
     </include_path>
   </component>
   <component name="ProjectColorInfo">{
@@ -252,6 +267,11 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/routes" />
+    </key>
+  </component>
   <component name="RunManager">
     <configuration name="Main" type="PHPUnitRunConfigurationType" factoryName="PHPUnit">
       <TestRunner configuration_file="$PROJECT_DIR$/phpunit.xml" scope="XML" use_alternative_configuration_file="true" />
@@ -275,7 +295,7 @@
       <updated>1798092707632</updated>
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
-      <workItem from="1798104413826" duration="409000" />
+      <workItem from="1798104413826" duration="6371000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -285,7 +305,55 @@
       <option name="project" value="LOCAL" />
       <updated>1798097232925</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="AWS: Add AWS SDK and Flysystem AWS S3 adapter to composer dependencies">
+      <option name="closed" value="true" />
+      <created>1798104885064</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1798104885064</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Docker: feat: Add Docker support with configuration and environment setup&#10;     &#10;     - Introduced Docker Compose configuration for the application, including services for app, queue, nginx, mysql, and adminer.&#10;     - Added Dockerfile for PHP 8.4 with necessary extensions and entrypoint script for handling migrations and dependencies.&#10;     - Created Nginx configuration for serving the Laravel application.&#10;     - Added .dockerignore to exclude unnecessary files from the Docker context.&#10;     - Updated .env.example with Docker-related environment variables.">
+      <option name="closed" value="true" />
+      <created>1798105809566</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1798105809566</updated>
+    </task>
+    <task id="LOCAL-00004" summary="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route">
+      <option name="closed" value="true" />
+      <created>1798108843495</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1798108843495</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Laravel Command: feat: Add command to publish pending outbox messages to SQS">
+      <option name="closed" value="true" />
+      <created>1798108952722</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1798108952722</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing">
+      <option name="closed" value="true" />
+      <created>1798109234676</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1798109234676</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Laravel File Handle: handle permanent failures">
+      <option name="closed" value="true" />
+      <created>1798109332258</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1798109332259</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -293,6 +361,12 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="auto create file of ide have been added" />
-    <option name="LAST_COMMIT_MESSAGE" value="auto create file of ide have been added" />
+    <MESSAGE value="AWS: Add AWS SDK and Flysystem AWS S3 adapter to composer dependencies" />
+    <MESSAGE value="Docker: feat: Add Docker support with configuration and environment setup&#10;     &#10;     - Introduced Docker Compose configuration for the application, including services for app, queue, nginx, mysql, and adminer.&#10;     - Added Dockerfile for PHP 8.4 with necessary extensions and entrypoint script for handling migrations and dependencies.&#10;     - Created Nginx configuration for serving the Laravel application.&#10;     - Added .dockerignore to exclude unnecessary files from the Docker context.&#10;     - Updated .env.example with Docker-related environment variables." />
+    <MESSAGE value="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route" />
+    <MESSAGE value="Laravel Command: feat: Add command to publish pending outbox messages to SQS" />
+    <MESSAGE value="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing" />
+    <MESSAGE value="Laravel File Handle: handle permanent failures" />
+    <option name="LAST_COMMIT_MESSAGE" value="Laravel File Handle: handle permanent failures" />
   </component>
 </project>
