@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Docker: feat: Add Docker support with configuration and environment setup&#10;     &#10;     - Introduced Docker Compose configuration for the application, including services for app, queue, nginx, mysql, and adminer.&#10;     - Added Dockerfile for PHP 8.4 with necessary extensions and entrypoint script for handling migrations and dependencies.&#10;     - Created Nginx configuration for serving the Laravel application.&#10;     - Added .dockerignore to exclude unnecessary files from the Docker context.&#10;     - Updated .env.example with Docker-related environment variables.">
-      <change afterPath="$PROJECT_DIR$/routes/routes/api.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -47,61 +44,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.2670026919248836" />
-      <entry key="MS500" value="2.645104451130526" />
-      <entry key="S2" value="5.320333168611855" />
-      <entry key="S5" value="9.592410261871175" />
-      <entry key="S10" value="12.829136785094553" />
-      <entry key="S30" value="16.065246679415367" />
-      <entry key="S60" value="17.220399164698986" />
-      <entry key="M2" value="18.055996168399588" />
-      <entry key="M5" value="20.362520276613566" />
-      <entry key="M10" value="25.338689706220595" />
-      <entry key="M15" value="32.330154765264254" />
-      <entry key="M30" value="61.04500864159061" />
-      <entry key="H1" value="112.20793151366273" />
-      <entry key="H2" value="166.5698113223491" />
-      <entry key="H4" value="207.47022662379297" />
-      <entry key="D1" value="251.7738993462178" />
-      <entry key="W1" value="260.50834916755065" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0000000000000002" />
+      <entry key="S10" value="1.0000000731357583" />
+      <entry key="S30" value="1.0286988730209514" />
+      <entry key="S60" value="1.727833324388167" />
+      <entry key="M2" value="4.712067074084671" />
+      <entry key="M5" value="11.8150684926546" />
+      <entry key="M10" value="19.466433459094823" />
+      <entry key="M15" value="27.182254000143228" />
+      <entry key="M30" value="55.935082823413666" />
+      <entry key="H1" value="107.44453485563206" />
+      <entry key="H2" value="163.23561514128718" />
+      <entry key="H4" value="205.75321718699433" />
+      <entry key="D1" value="252.22134219974322" />
+      <entry key="W1" value="261.42659706192484" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="1.5046793890167903E-212" />
-      <entry key="S30" value="2.4687739378938357E-71" />
-      <entry key="S60" value="4.9686758174526114E-36" />
-      <entry key="M2" value="2.229052672651007E-18" />
-      <entry key="M5" value="8.694570481840316E-8" />
-      <entry key="M10" value="2.948655707579361E-4" />
-      <entry key="M15" value="0.004430125650042886" />
-      <entry key="M30" value="0.06655918907290634" />
-      <entry key="H1" value="0.25799067632940975" />
-      <entry key="H2" value="0.5079278259058171" />
-      <entry key="H4" value="0.7126905541017181" />
-      <entry key="D1" value="0.9451124854274369" />
-      <entry key="W1" value="0.991967955446579" />
+      <entry key="S10" value="8.577807679569571E-221" />
+      <entry key="S30" value="4.4102049084519606E-74" />
+      <entry key="S60" value="2.100048787159947E-37" />
+      <entry key="M2" value="4.582628925802242E-19" />
+      <entry key="M5" value="4.6179143837765734E-8" />
+      <entry key="M10" value="2.1489333130128972E-4" />
+      <entry key="M15" value="0.003587693157181965" />
+      <entry key="M30" value="0.05989735517685211" />
+      <entry key="H1" value="0.24473936172355285" />
+      <entry key="H2" value="0.49471139235270606" />
+      <entry key="H4" value="0.7033572295446341" />
+      <entry key="D1" value="0.9430382884618207" />
+      <entry key="W1" value="0.9916566584408198" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.208277227114904" />
-      <entry key="MS500" value="2.6204416374978994" />
-      <entry key="S2" value="5.294193308131392" />
-      <entry key="S5" value="9.565083301739705" />
-      <entry key="S10" value="12.809385121385223" />
-      <entry key="S30" value="16.056712798479992" />
-      <entry key="S60" value="17.215798094280277" />
-      <entry key="M2" value="18.05357836035376" />
-      <entry key="M5" value="20.3614220140321" />
-      <entry key="M10" value="25.338296938080454" />
-      <entry key="M15" value="32.33398749789586" />
-      <entry key="M30" value="61.110889313370585" />
-      <entry key="H1" value="112.46515613697453" />
-      <entry key="H2" value="167.07710335433697" />
-      <entry key="H4" value="208.18249944544326" />
-      <entry key="D1" value="252.71892367722805" />
-      <entry key="W1" value="261.5003040004407" />
+      <entry key="MS100" value="0.9726549474122855" />
+      <entry key="MS500" value="0.9944701686732144" />
+      <entry key="S2" value="0.9986146661010289" />
+      <entry key="S5" value="0.9994456359721026" />
+      <entry key="S10" value="0.9997228525836239" />
+      <entry key="S30" value="1.028591212786969" />
+      <entry key="S60" value="1.7275926478880415" />
+      <entry key="M2" value="4.711546901017184" />
+      <entry key="M5" value="11.814475934677747" />
+      <entry key="M10" value="19.466142594959834" />
+      <entry key="M15" value="27.1853548198619" />
+      <entry key="M30" value="55.99436803299953" />
+      <entry key="H1" value="107.68854674137012" />
+      <entry key="H2" value="163.7297068981877" />
+      <entry key="H4" value="206.45616196212924" />
+      <entry key="D1" value="253.16429249516636" />
+      <entry key="W1" value="262.4182405973429" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -280,7 +277,7 @@
       <updated>1798092707632</updated>
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
-      <workItem from="1798104413826" duration="4028000" />
+      <workItem from="1798104413826" duration="4142000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -306,7 +303,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798105809566</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route">
+      <option name="closed" value="true" />
+      <created>1798108843495</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1798108843495</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -316,6 +321,7 @@
     <MESSAGE value="auto create file of ide have been added" />
     <MESSAGE value="AWS: Add AWS SDK and Flysystem AWS S3 adapter to composer dependencies" />
     <MESSAGE value="Docker: feat: Add Docker support with configuration and environment setup&#10;     &#10;     - Introduced Docker Compose configuration for the application, including services for app, queue, nginx, mysql, and adminer.&#10;     - Added Dockerfile for PHP 8.4 with necessary extensions and entrypoint script for handling migrations and dependencies.&#10;     - Created Nginx configuration for serving the Laravel application.&#10;     - Added .dockerignore to exclude unnecessary files from the Docker context.&#10;     - Updated .env.example with Docker-related environment variables." />
-    <option name="LAST_COMMIT_MESSAGE" value="Docker: feat: Add Docker support with configuration and environment setup&#10;     &#10;     - Introduced Docker Compose configuration for the application, including services for app, queue, nginx, mysql, and adminer.&#10;     - Added Dockerfile for PHP 8.4 with necessary extensions and entrypoint script for handling migrations and dependencies.&#10;     - Created Nginx configuration for serving the Laravel application.&#10;     - Added .dockerignore to exclude unnecessary files from the Docker context.&#10;     - Updated .env.example with Docker-related environment variables." />
+    <MESSAGE value="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route" />
+    <option name="LAST_COMMIT_MESSAGE" value="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route" />
   </component>
 </project>
