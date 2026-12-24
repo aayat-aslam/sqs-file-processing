@@ -111,18 +111,24 @@ class FileApiTest extends TestCase
             ->assertJsonPath('data.file_uuid', $file->file_uuid);
     }
 
-    public function test_download_returns_signed_url_for_completed_file(): void
+    public function test_download_returns_signed_attachment_url_for_original_file(): void
     {
         Storage::disk('s3')->buildTemporaryUrlsUsing(
-            fn (string $path): string => "https://s3.test/{$path}?signed"
+            fn (string $path, $expiration, array $options): string => "https://s3.test/{$path}?disposition=".rawurlencode($options['ResponseContentDisposition'] ?? '')
         );
 
-        $file = ProcessedFile::factory()->completed()->create();
-        Storage::disk('s3')->put($file->processedPath(), 'result');
+        $file = ProcessedFile::factory()->completed()->create(['original_name' => 'Annual Report.pdf']);
+        Storage::disk('s3')->put($file->s3_path, 'original contents');
 
-        $this->getJson("/api/files/{$file->file_uuid}/download")
+        $response = $this->getJson("/api/files/{$file->file_uuid}/download")
             ->assertOk()
-            ->assertJsonPath('download_url', "https://s3.test/processed/{$file->file_uuid}/result.txt?signed");
+            ->assertJsonPath('filename', 'Annual Report.pdf');
+
+        $this->assertStringStartsWith("https://s3.test/{$file->s3_path}?", $response->json('download_url'));
+        $this->assertStringContainsString(
+            rawurlencode('attachment; filename="Annual Report.pdf"'),
+            $response->json('download_url')
+        );
     }
 
     public function test_download_is_rejected_until_file_is_completed(): void
