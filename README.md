@@ -400,7 +400,7 @@ Open **http://localhost:5173**.
 1. Click **Select File**, choose a file under 10 MB and click **Upload File**.
 2. The file appears in **Uploaded Files** as `Pending`.
 3. Within about a minute the scheduler publishes it, the worker processes it, and the status changes to `Completed`. The list refreshes itself every 5 seconds.
-4. Click the download icon to open the processed result.
+4. Click the download icon to save the original file to your computer, or the trash icon to delete it from the app and from S3.
 
 ### Other frontend commands
 
@@ -482,8 +482,9 @@ Base URL: `http://localhost:8000/api`. Always send `Accept: application/json`.
 | `POST` | `/files` | Upload a file. |
 | `GET` | `/files` | List files, newest first, 20 per page (`?page=2`). |
 | `GET` | `/files/{uuid}` | Get one file. |
-| `GET` | `/files/{uuid}/download` | Get a temporary download link for a completed file. |
+| `GET` | `/files/{uuid}/download` | Get a temporary link that downloads the original file. |
 | `POST` | `/files/{uuid}/retry` | Re-queue a failed file. |
+| `DELETE` | `/files/{uuid}` | Delete a file from S3 (original and processed output) and the database. |
 
 ### Upload a file
 
@@ -546,6 +547,19 @@ curl -X POST -H "Accept: application/json" http://localhost:8000/api/files/{uuid
 
 - `202` → queued again; status is back to `pending`.
 - `409` → only files with status `failed` can be retried.
+
+### Delete a file
+
+```bash
+curl -X DELETE -H "Accept: application/json" http://localhost:8000/api/files/{uuid}
+```
+
+Deletes `uploads/{uuid}/original` and `processed/{uuid}/result.txt` from S3, then the database record and its outbox messages.
+
+- `200` → deleted.
+- `409` → a worker is processing the file right now; try again once it finishes.
+- `404` → no such file.
+- `500` → S3 refused the delete (for example, missing `s3:DeleteObject` permission). Nothing is removed from the database, so you can retry.
 
 ---
 

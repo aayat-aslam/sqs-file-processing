@@ -194,6 +194,48 @@ class FileUploadController extends Controller
         ], 202);
     }
 
+    /**
+     * Delete a file from S3 (original and processed output) and the database.
+     */
+    public function destroy(string $uuid): JsonResponse
+    {
+        $deleted = DB::transaction(function () use ($uuid): bool {
+            $file = ProcessedFile::where('file_uuid', $uuid)->lockForUpdate()->firstOrFail();
+
+            // A worker holds the processing lease; deleting now would race with it.
+            if (
+                $file->status === 'processing'
+                && $file->processing_until
+                && $file->processing_until->isFuture()
+            ) {
+                return false;
+            }
+
+            // Delete from S3 first: if AWS fails, the s3 disk throws, the transaction
+            // rolls back and the record is kept so the delete can be retried.
+            Storage::disk('s3')->delete([
+                $file->s3_path,
+                $file->processedPath(),
+            ]);
+
+            OutboxMessage::where('file_uuid', $file->file_uuid)->delete();
+
+            $file->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return response()->json([
+                'message' => 'The file is being processed. Try again in a moment.',
+            ], 409);
+        }
+
+        return response()->json([
+            'message' => 'File deleted successfully.',
+        ]);
+    }
+
     private function existingUploadResponse(ProcessedFile $file, string $checksum): JsonResponse
     {
         if (! hash_equals((string) $file->file_checksum, $checksum)) {

@@ -134,6 +134,17 @@ button:disabled {
     align-items: center;
 }
 
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.delete-button:hover:not(:disabled) {
+    background: #fecaca;
+}
+
 .status-badge {
     display: inline-flex;
     align-items: center;

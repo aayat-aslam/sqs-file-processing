@@ -158,4 +158,59 @@ class FileApiTest extends TestCase
 
         $this->assertSame(0, OutboxMessage::count());
     }
+
+    public function test_delete_removes_file_from_s3_and_database(): void
+    {
+        $file = ProcessedFile::factory()->completed()->create();
+        Storage::disk('s3')->put($file->s3_path, 'original');
+        Storage::disk('s3')->put($file->processedPath(), 'result');
+        OutboxMessage::create([
+            'message_uuid' => (string) Str::uuid(),
+            'file_uuid' => $file->file_uuid,
+            'payload' => ['file_uuid' => $file->file_uuid],
+        ]);
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertOk();
+
+        Storage::disk('s3')->assertMissing($file->s3_path);
+        Storage::disk('s3')->assertMissing($file->processedPath());
+        $this->assertModelMissing($file);
+        $this->assertSame(0, OutboxMessage::count());
+    }
+
+    public function test_delete_works_when_file_has_no_processed_output(): void
+    {
+        $file = ProcessedFile::factory()->create();
+        Storage::disk('s3')->put($file->s3_path, 'original');
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertOk();
+
+        Storage::disk('s3')->assertMissing($file->s3_path);
+        $this->assertModelMissing($file);
+    }
+
+    public function test_delete_is_rejected_while_a_worker_holds_the_lease(): void
+    {
+        $file = ProcessedFile::factory()->processing()->create();
+        Storage::disk('s3')->put($file->s3_path, 'original');
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertConflict();
+
+        Storage::disk('s3')->assertExists($file->s3_path);
+        $this->assertModelExists($file);
+    }
+
+    public function test_delete_is_allowed_when_processing_lease_expired(): void
+    {
+        $file = ProcessedFile::factory()->processing()->create(['processing_until' => now()->subMinute()]);
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertOk();
+
+        $this->assertModelMissing($file);
+    }
+
+    public function test_delete_unknown_file_returns_not_found(): void
+    {
+        $this->deleteJson('/api/files/'.Str::uuid())->assertNotFound();
+    }
 }

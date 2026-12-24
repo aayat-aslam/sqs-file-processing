@@ -1,13 +1,14 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, RefreshCw, FileText } from "lucide-react";
-import { getFileDownloadUrl, getFiles, retryFile } from "../api/fileApi";
+import { Download, RefreshCw, FileText, Trash2 } from "lucide-react";
+import { deleteFile, getFileDownloadUrl, getFiles, retryFile } from "../api/fileApi";
 import StatusBadge from "./StatusBadge";
 
 export default function FileList({ refreshKey }) {
     const [files, setFiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [deletingUuid, setDeletingUuid] = useState(null);
 
     const fetchFiles = useCallback(async () => {
         try {
@@ -58,6 +59,31 @@ export default function FileList({ refreshKey }) {
         }
     };
 
+    const handleDelete = async (file) => {
+        const confirmed = window.confirm(
+            `Delete "${file.original_name}"? This also removes it from AWS S3 and cannot be undone.`
+        );
+
+        if (!confirmed) return;
+
+        setDeletingUuid(file.file_uuid);
+
+        try {
+            await deleteFile(file.file_uuid);
+
+            setFiles((current) =>
+                current.filter((item) => item.file_uuid !== file.file_uuid)
+            );
+        } catch (error) {
+            alert(
+                error.response?.data?.message ||
+                "Unable to delete file."
+            );
+        } finally {
+            setDeletingUuid(null);
+        }
+    };
+
     if (loading) return <p>Loading files...</p>;
 
     return (
@@ -96,7 +122,7 @@ export default function FileList({ refreshKey }) {
                     {file.status === "completed" && (
                         <button
                             onClick={() => handleDownload(file.file_uuid)}
-                            title="Download processed file"
+                            title="Download original file"
                         >
                             <Download size={18} />
                         </button>
@@ -107,6 +133,18 @@ export default function FileList({ refreshKey }) {
                             onClick={() => handleRetry(file.file_uuid)}
                         >
                             Retry
+                        </button>
+                    )}
+
+                    {file.status !== "processing" && (
+                        <button
+                            className="delete-button"
+                            onClick={() => handleDelete(file)}
+                            disabled={deletingUuid === file.file_uuid}
+                            title="Delete file"
+                            aria-label={`Delete ${file.original_name}`}
+                        >
+                            <Trash2 size={18} />
                         </button>
                     )}
 

@@ -44,10 +44,10 @@ class ProcessFileJob implements ShouldQueue
             $file = ProcessedFile::where(
                 'file_uuid',
                 $this->fileUuid
-            )->lockForUpdate()->firstOrFail();
+            )->lockForUpdate()->first();
 
-            // Already processed: duplicate delivery.
-            if ($file->status === 'completed') {
+            // Deleted by the user, or already processed (duplicate delivery).
+            if ($file === null || $file->status === 'completed') {
                 return null;
             }
 
@@ -71,7 +71,7 @@ class ProcessFileJob implements ShouldQueue
         });
 
         if ($file === null) {
-            Log::info('Duplicate file message skipped', [
+            Log::info('File message skipped: file deleted or already completed', [
                 'file_uuid' => $this->fileUuid,
             ]);
 
