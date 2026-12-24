@@ -61,7 +61,7 @@ export default function FileList({ refreshKey }) {
 
     const handleDelete = async (file) => {
         const confirmed = window.confirm(
-            `Delete "${file.original_name}"? This also removes it from AWS S3 and cannot be undone.`
+            `Delete "${file.original_name}"? This will permanently remove it from the system and cannot be undone.`
         );
 
         if (!confirmed) return;

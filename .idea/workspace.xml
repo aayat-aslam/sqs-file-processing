@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition" />
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs">
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -51,61 +53,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.5200603065391702" />
-      <entry key="MS500" value="3.6472020718472837" />
-      <entry key="S2" value="8.57833650011755" />
-      <entry key="S5" value="12.118660746480927" />
-      <entry key="S10" value="13.856966981606714" />
-      <entry key="S30" value="15.234567933459711" />
-      <entry key="S60" value="15.610473759152994" />
-      <entry key="M2" value="15.80626833668091" />
-      <entry key="M5" value="16.09951125107683" />
-      <entry key="M10" value="17.614819119394124" />
-      <entry key="M15" value="20.939414801699662" />
-      <entry key="M30" value="38.91260764614486" />
-      <entry key="H1" value="84.6720362431388" />
-      <entry key="H2" value="149.14163123821467" />
-      <entry key="H4" value="206.69821267469857" />
-      <entry key="D1" value="276.7665217209809" />
-      <entry key="W1" value="291.46232446522157" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000625391593432" />
+      <entry key="S5" value="1.02435650678845" />
+      <entry key="S10" value="1.2042871303761944" />
+      <entry key="S30" value="1.9163385235437709" />
+      <entry key="S60" value="2.35024982454111" />
+      <entry key="M2" value="2.6528721362194227" />
+      <entry key="M5" value="3.7148881489831638" />
+      <entry key="M10" value="7.009730641035712" />
+      <entry key="M15" value="10.85474294921385" />
+      <entry key="M30" value="26.885345141041558" />
+      <entry key="H1" value="69.3609453024789" />
+      <entry key="H2" value="135.0403030206211" />
+      <entry key="H4" value="197.48853329839756" />
+      <entry key="D1" value="276.9723851663369" />
+      <entry key="W1" value="294.0401419664892" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="1.732065754E-313" />
-      <entry key="S30" value="5.574271594932499E-105" />
-      <entry key="S60" value="7.466104469489092E-53" />
-      <entry key="M2" value="8.64066228334904E-27" />
-      <entry key="M5" value="3.755076702667034E-11" />
-      <entry key="M10" value="6.127868065377261E-6" />
-      <entry key="M15" value="3.3486745191106665E-4" />
-      <entry key="M30" value="0.018299383921626097" />
-      <entry key="H1" value="0.13527521547432872" />
-      <entry key="H2" value="0.3677977915571665" />
-      <entry key="H4" value="0.6064633472495787" />
-      <entry key="D1" value="0.9200273961657534" />
-      <entry key="W1" value="0.9881632081710393" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="1.1408062323265484E-117" />
+      <entry key="S60" value="3.377582319243379E-59" />
+      <entry key="M2" value="5.811697100884878E-30" />
+      <entry key="M5" value="2.02172084310319E-12" />
+      <entry key="M10" value="1.421872301967795E-6" />
+      <entry key="M15" value="1.2644657282542566E-4" />
+      <entry key="M30" value="0.011244846500749847" />
+      <entry key="H1" value="0.10604172056671764" />
+      <entry key="H2" value="0.3256404774697363" />
+      <entry key="H4" value="0.5706491719697253" />
+      <entry key="D1" value="0.9107409518267555" />
+      <entry key="W1" value="0.9867321220946473" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.4557503386164645" />
-      <entry key="MS500" value="3.538799555089552" />
-      <entry key="S2" value="8.47544787584912" />
-      <entry key="S5" value="12.06239828445709" />
-      <entry key="S10" value="13.825598497189036" />
-      <entry key="S30" value="15.223307469719744" />
-      <entry key="S60" value="15.604737107334012" />
-      <entry key="M2" value="15.80336988941762" />
-      <entry key="M5" value="16.09828213726653" />
-      <entry key="M10" value="17.61410487057763" />
-      <entry key="M15" value="20.939185057452537" />
-      <entry key="M30" value="38.930419849978406" />
-      <entry key="H1" value="84.80674405710343" />
-      <entry key="H2" value="149.5088809718565" />
-      <entry key="H4" value="207.30427536924924" />
-      <entry key="D1" value="277.686455570576" />
-      <entry key="W1" value="292.4504734914801" />
+      <entry key="MS100" value="0.006087223278597653" />
+      <entry key="MS500" value="0.3604822178650562" />
+      <entry key="S2" value="0.7749137873165045" />
+      <entry key="S5" value="0.9259697492711092" />
+      <entry key="S10" value="1.1454773798875728" />
+      <entry key="S30" value="1.8811548738357937" />
+      <entry key="S60" value="2.3272966242726807" />
+      <entry key="M2" value="2.6395105501386547" />
+      <entry key="M5" value="3.708934830164984" />
+      <entry key="M10" value="7.00652204458701" />
+      <entry key="M15" value="10.852604861195523" />
+      <entry key="M30" value="26.895253393603944" />
+      <entry key="H1" value="69.46602070360561" />
+      <entry key="H2" value="135.3651967562581" />
+      <entry key="H4" value="198.0586745421772" />
+      <entry key="D1" value="277.88301166756344" />
+      <entry key="W1" value="295.02685680540196" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -290,7 +292,7 @@
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
       <workItem from="1798104413826" duration="7194000" />
-      <workItem from="1798127271420" duration="3772000" />
+      <workItem from="1798127271420" duration="4050000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -396,7 +398,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798132113734</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs">
+      <option name="closed" value="true" />
+      <created>1798132364110</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1798132364110</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -415,6 +425,7 @@
     <MESSAGE value="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths" />
     <MESSAGE value="feat: Add SQS configuration to .env.example and update README for project clarity" />
     <MESSAGE value="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition" />
-    <option name="LAST_COMMIT_MESSAGE" value="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition" />
+    <MESSAGE value="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs" />
+    <option name="LAST_COMMIT_MESSAGE" value="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs" />
   </component>
 </project>
