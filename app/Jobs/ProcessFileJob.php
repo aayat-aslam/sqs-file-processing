@@ -133,4 +133,21 @@ class ProcessFileJob implements ShouldQueue
             'output_path' => $processedPath,
         ]);
     }
+
+    public function failed(?Throwable $exception): void
+    {
+        ProcessedFile::where('file_uuid', $this->fileUuid)
+            ->where('status', '!=', 'completed')
+            ->update([
+                'status' => 'failed',
+                'processing_until' => null,
+                'error_message' => $exception?->getMessage()
+                    ?? 'Unknown processing error',
+            ]);
+
+        Log::critical('File processing permanently failed', [
+            'file_uuid' => $this->fileUuid,
+            'error' => $exception?->getMessage(),
+        ]);
+    }
 }

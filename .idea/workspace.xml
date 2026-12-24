@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Laravel Command: feat: Add command to publish pending outbox messages to SQS">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Models/ProcessedFile.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/ProcessedFile.php" afterDir="false" />
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing">
+      <change beforePath="$PROJECT_DIR$/app/Jobs/ProcessFileJob.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Jobs/ProcessFileJob.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,61 +46,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.001480191959483" />
-      <entry key="MS500" value="1.2716840012500419" />
-      <entry key="S2" value="1.7577684170613708" />
-      <entry key="S5" value="2.2747787411705156" />
-      <entry key="S10" value="2.827406071825039" />
-      <entry key="S30" value="3.5945030461057454" />
-      <entry key="S60" value="4.246338106924249" />
-      <entry key="M2" value="6.42389603531644" />
-      <entry key="M5" value="13.201036033682252" />
-      <entry key="M10" value="21.202365677262947" />
-      <entry key="M15" value="29.03991786243194" />
-      <entry key="M30" value="57.69627853379324" />
-      <entry key="H1" value="109.27682848989178" />
-      <entry key="H2" value="165.5818267753678" />
-      <entry key="H4" value="208.7086027405313" />
-      <entry key="D1" value="256.00751199966544" />
-      <entry key="W1" value="265.3949245467625" />
+      <entry key="MS100" value="1.0000002163694275" />
+      <entry key="MS500" value="1.046705680885644" />
+      <entry key="S2" value="1.5899970688454412" />
+      <entry key="S5" value="2.1720076610795305" />
+      <entry key="S10" value="2.5182645297855615" />
+      <entry key="S30" value="2.8267642307636214" />
+      <entry key="S60" value="3.07764510658179" />
+      <entry key="M2" value="4.237453109543994" />
+      <entry key="M5" value="9.91434284828747" />
+      <entry key="M10" value="18.356045452778815" />
+      <entry key="M15" value="26.42357950596418" />
+      <entry key="M30" value="54.82134956747836" />
+      <entry key="H1" value="106.56550791447424" />
+      <entry key="H2" value="164.19715785381595" />
+      <entry key="H4" value="208.92683121171532" />
+      <entry key="D1" value="258.4356444053583" />
+      <entry key="W1" value="268.310152701741" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="5.672533621078211E-224" />
-      <entry key="S30" value="3.8423096323909897E-75" />
-      <entry key="S60" value="6.198636650418374E-38" />
-      <entry key="M2" value="2.48970613736207E-19" />
-      <entry key="M5" value="3.6179223034878346E-8" />
-      <entry key="M10" value="1.9020836741552268E-4" />
-      <entry key="M15" value="0.0033073976385670114" />
-      <entry key="M30" value="0.05750997859995271" />
-      <entry key="H1" value="0.2398123820822283" />
-      <entry key="H2" value="0.48970642438325074" />
-      <entry key="H4" value="0.6997902717123523" />
-      <entry key="D1" value="0.9422395222914187" />
-      <entry key="W1" value="0.9915366224905293" />
+      <entry key="S10" value="2.309399898969289E-232" />
+      <entry key="S30" value="6.135261066752448E-78" />
+      <entry key="S60" value="2.4769459151851598E-39" />
+      <entry key="M2" value="4.9768925196202035E-20" />
+      <entry key="M5" value="1.900129955930156E-8" />
+      <entry key="M10" value="1.3784520143734285E-4" />
+      <entry key="M15" value="0.0026684624849872786" />
+      <entry key="M30" value="0.051657162959141335" />
+      <entry key="H1" value="0.2272821219523025" />
+      <entry key="H2" value="0.4767411477440379" />
+      <entry key="H4" value="0.6904644435045407" />
+      <entry key="D1" value="0.9401349969845763" />
+      <entry key="W1" value="0.9912199432089541" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9673562239612912" />
-      <entry key="MS500" value="1.2625260650822745" />
-      <entry key="S2" value="1.7544768201327767" />
-      <entry key="S5" value="2.273099908041372" />
-      <entry key="S10" value="2.826387504886095" />
-      <entry key="S30" value="3.5940829021601446" />
-      <entry key="S60" value="4.246049656965043" />
-      <entry key="M2" value="6.423501421977477" />
-      <entry key="M5" value="13.20052615552732" />
-      <entry key="M10" value="21.20208526427248" />
-      <entry key="M15" value="29.042761085548605" />
-      <entry key="M30" value="57.75319308003774" />
-      <entry key="H1" value="109.51592419440934" />
-      <entry key="H2" value="166.07091790871547" />
-      <entry key="H4" value="209.4079816870745" />
-      <entry key="D1" value="256.9496634430057" />
-      <entry key="W1" value="266.3864480248974" />
+      <entry key="MS100" value="0.9794205095035359" />
+      <entry key="MS500" value="1.0423609046611813" />
+      <entry key="S2" value="1.58825774033026" />
+      <entry key="S5" value="2.170983634675529" />
+      <entry key="S10" value="2.517649382067241" />
+      <entry key="S30" value="2.826527788078092" />
+      <entry key="S60" value="3.0775112387936714" />
+      <entry key="M2" value="4.237311890279321" />
+      <entry key="M5" value="9.914049839362965" />
+      <entry key="M10" value="18.355829576689057" />
+      <entry key="M15" value="26.42586501470997" />
+      <entry key="M30" value="54.8724676650121" />
+      <entry key="H1" value="106.79210868885905" />
+      <entry key="H2" value="164.6732989420944" />
+      <entry key="H4" value="209.6168892822159" />
+      <entry key="D1" value="259.37569143187363" />
+      <entry key="W1" value="269.30135949218555" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -280,7 +279,7 @@
       <updated>1798092707632</updated>
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
-      <workItem from="1798104413826" duration="4393000" />
+      <workItem from="1798104413826" duration="4564000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -322,7 +321,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798108952722</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing">
+      <option name="closed" value="true" />
+      <created>1798109234676</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1798109234676</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -334,6 +341,7 @@
     <MESSAGE value="Docker: feat: Add Docker support with configuration and environment setup&#10;     &#10;     - Introduced Docker Compose configuration for the application, including services for app, queue, nginx, mysql, and adminer.&#10;     - Added Dockerfile for PHP 8.4 with necessary extensions and entrypoint script for handling migrations and dependencies.&#10;     - Created Nginx configuration for serving the Laravel application.&#10;     - Added .dockerignore to exclude unnecessary files from the Docker context.&#10;     - Updated .env.example with Docker-related environment variables." />
     <MESSAGE value="API: feat: Add file upload endpoint with transactional outbox&#10;&#10;- Add FileUploadController@store: validates the upload (max 10 MB),&#10;  stores it on S3 at uploads/{uuid}/original, and returns 202 with&#10;  the file UUID and status&#10;- Save the ProcessedFile record and its OutboxMessage in a single&#10;  DB transaction; delete the S3 object if the transaction fails&#10;- Add ProcessedFile model and migration (status, attempts,&#10;  processed_at, error_message)&#10;- Add OutboxMessage model and migration (JSON payload, published_at,&#10;  locked_until) for publishing to SQS later&#10;- Add POST /files route" />
     <MESSAGE value="Laravel Command: feat: Add command to publish pending outbox messages to SQS" />
-    <option name="LAST_COMMIT_MESSAGE" value="Laravel Command: feat: Add command to publish pending outbox messages to SQS" />
+    <MESSAGE value="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing" />
+    <option name="LAST_COMMIT_MESSAGE" value="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing" />
   </component>
 </project>
