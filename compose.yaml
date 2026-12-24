@@ -29,16 +29,35 @@ services:
     <<: *app
     environment:
       <<: *db-env
+      CONTAINER_ROLE: app
       RUN_MIGRATIONS: "true"
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/app-ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
     restart: unless-stopped
 
   queue:
     <<: *app
-    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
+    environment:
+      <<: *db-env
+      CONTAINER_ROLE: worker
+    command: ["php", "artisan", "queue:work", "--sleep=3"]
     depends_on:
       app:
-        condition: service_started
-      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  scheduler:
+    <<: *app
+    environment:
+      <<: *db-env
+      CONTAINER_ROLE: worker
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
         condition: service_healthy
     restart: unless-stopped
 

@@ -4,12 +4,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Laravel File Handle: handle permanent failures">
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Laravel File Handle: feat: Add file upload route to API using FileUploadController">
+      <change afterPath="$PROJECT_DIR$/config/cors.php" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/api/fileApi.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/FileUpload.jsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/StatusBadge.jsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Console/Commands/PublishOutboxMessages.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Console/Commands/PublishOutboxMessages.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bootstrap/app.php" beforeDir="false" afterPath="$PROJECT_DIR$/bootstrap/app.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/routes/console.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/console.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/routes/routes/api.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/api.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Jobs/ProcessFileJob.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Jobs/ProcessFileJob.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Models/ProcessedFile.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/ProcessedFile.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Providers/AppServiceProvider.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Providers/AppServiceProvider.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/compose.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/filesystems.php" beforeDir="false" afterPath="$PROJECT_DIR$/config/filesystems.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/queue.php" beforeDir="false" afterPath="$PROJECT_DIR$/config/queue.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/database/migrations/2026_12_24_104358_add_processing_until_to_processed_files_table.php" beforeDir="false" afterPath="$PROJECT_DIR$/database/migrations/2026_12_24_104358_add_processing_until_to_processed_files_table.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker/php/entrypoint.sh" beforeDir="false" afterPath="$PROJECT_DIR$/docker/php/entrypoint.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/routes/api.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/api.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,7 +32,7 @@
     <execution />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="66" />
+    <option name="cachedIndexableFilesCount" value="85" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FileTemplateManagerImpl">
@@ -57,61 +68,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0000007092655403" />
-      <entry key="S10" value="1.0014390474097947" />
-      <entry key="S30" value="1.2345745211507262" />
-      <entry key="S60" value="1.8865723121679179" />
-      <entry key="M2" value="3.2743260107005487" />
-      <entry key="M5" value="8.729707468380562" />
-      <entry key="M10" value="17.20797234414099" />
-      <entry key="M15" value="25.319689431925955" />
-      <entry key="M30" value="53.593601344043805" />
-      <entry key="H1" value="105.377827426859" />
-      <entry key="H2" value="163.50301847985082" />
-      <entry key="H4" value="208.84621292321933" />
-      <entry key="D1" value="259.2123811971654" />
-      <entry key="W1" value="269.2770270321525" />
+      <entry key="MS100" value="1.8293195458144416" />
+      <entry key="MS500" value="1.9632618940201478" />
+      <entry key="S2" value="1.9906861581012825" />
+      <entry key="S5" value="1.9962640014981925" />
+      <entry key="S10" value="1.9981302527717475" />
+      <entry key="S30" value="1.9993763620805294" />
+      <entry key="S60" value="1.9996885105450053" />
+      <entry key="M2" value="2.0017820617740885" />
+      <entry key="M5" value="2.484504869138611" />
+      <entry key="M10" value="6.171640072706335" />
+      <entry key="M15" value="11.944391946578289" />
+      <entry key="M30" value="35.555880113046165" />
+      <entry key="H1" value="85.5293179219165" />
+      <entry key="H2" value="148.58374549774686" />
+      <entry key="H4" value="201.452986793499" />
+      <entry key="D1" value="263.1617992417947" />
+      <entry key="W1" value="275.82237391438593" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="1.3196929486494778E-235" />
-      <entry key="S30" value="5.091248542080815E-79" />
-      <entry key="S60" value="7.135298551624042E-40" />
-      <entry key="M2" value="2.6711979618935067E-20" />
-      <entry key="M5" value="1.4814344163803007E-8" />
-      <entry key="M10" value="1.2171419047836228E-4" />
-      <entry key="M15" value="0.0024559949904208855" />
-      <entry key="M30" value="0.04955799623088982" />
-      <entry key="H1" value="0.22261625329451978" />
-      <entry key="H2" value="0.4718222687564883" />
-      <entry key="H4" value="0.686893200400532" />
-      <entry key="D1" value="0.9393228119779603" />
-      <entry key="W1" value="0.9910975668322214" />
+      <entry key="S10" value="3.500687967875196E-279" />
+      <entry key="S30" value="1.5183939592140305E-93" />
+      <entry key="S60" value="3.8966574897134993E-47" />
+      <entry key="M2" value="6.242321274745068E-24" />
+      <entry key="M5" value="5.225627478103259E-10" />
+      <entry key="M10" value="2.2859631401453693E-5" />
+      <entry key="M15" value="8.054640267020199E-4" />
+      <entry key="M30" value="0.028380698136268985" />
+      <entry key="H1" value="0.1684657179852001" />
+      <entry key="H2" value="0.4104457552286296" />
+      <entry key="H4" value="0.6406604055415216" />
+      <entry key="D1" value="0.9284773507784896" />
+      <entry key="W1" value="0.9894546686146457" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9794202975869268" />
-      <entry key="MS500" value="0.9958497530944581" />
-      <entry key="S2" value="0.998960819551523" />
-      <entry key="S5" value="0.9995849070923651" />
-      <entry key="S10" value="1.0012307733519792" />
-      <entry key="S30" value="1.2344855880157346" />
-      <entry key="S60" value="1.8864990923294558" />
-      <entry key="M2" value="3.2742328869615163" />
-      <entry key="M5" value="8.729472092818357" />
-      <entry key="M10" value="17.20777826471374" />
-      <entry key="M15" value="25.321790654113414" />
-      <entry key="M30" value="53.64264102534127" />
-      <entry key="H1" value="105.5997757423297" />
-      <entry key="H2" value="163.97424659157258" />
-      <entry key="H4" value="209.53270170806618" />
-      <entry key="D1" value="260.1516160906044" />
-      <entry key="W1" value="270.268111444406" />
+      <entry key="MS100" value="0.9776447080861002" />
+      <entry key="MS500" value="1.5588823977934028" />
+      <entry key="S2" value="1.866960841173558" />
+      <entry key="S5" value="1.944650623154379" />
+      <entry key="S10" value="1.971956540879409" />
+      <entry key="S30" value="1.990568974037068" />
+      <entry key="S60" value="1.9952743847709316" />
+      <entry key="M2" value="1.9995723063544744" />
+      <entry key="M5" value="2.4836086408021028" />
+      <entry key="M10" value="6.171152149829564" />
+      <entry key="M15" value="11.944775521480638" />
+      <entry key="M30" value="35.58380724588005" />
+      <entry key="H1" value="85.69719831487807" />
+      <entry key="H2" value="148.9936339978491" />
+      <entry key="H4" value="202.0932496822709" />
+      <entry key="D1" value="264.0901862834613" />
+      <entry key="W1" value="276.81181496322483" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -295,7 +306,8 @@
       <updated>1798092707632</updated>
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
-      <workItem from="1798104413826" duration="6371000" />
+      <workItem from="1798104413826" duration="7194000" />
+      <workItem from="1798127271420" duration="1835000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -353,7 +365,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798109332259</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Laravel File Handle: feat: Add file upload route to API using FileUploadController">
+      <option name="closed" value="true" />
+      <created>1798111205678</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1798111205678</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -367,6 +387,7 @@
     <MESSAGE value="Laravel Command: feat: Add command to publish pending outbox messages to SQS" />
     <MESSAGE value="Laravel File Handle: feat: Add processing_until field to ProcessedFile model and migration, and implement ProcessFileJob for handling file processing" />
     <MESSAGE value="Laravel File Handle: handle permanent failures" />
-    <option name="LAST_COMMIT_MESSAGE" value="Laravel File Handle: handle permanent failures" />
+    <MESSAGE value="Laravel File Handle: feat: Add file upload route to API using FileUploadController" />
+    <option name="LAST_COMMIT_MESSAGE" value="Laravel File Handle: feat: Add file upload route to API using FileUploadController" />
   </component>
 </project>
