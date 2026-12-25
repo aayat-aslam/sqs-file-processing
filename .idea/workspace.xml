@@ -4,8 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths">
-      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: upgrade: update delete confirmation message">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Http/Resources/ProcessedFileResource.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Resources/ProcessedFileResource.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Models/ProcessedFile.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/ProcessedFile.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/index.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/routes/api.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/api.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/Feature/FileApiTest.php" beforeDir="false" afterPath="$PROJECT_DIR$/tests/Feature/FileApiTest.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -53,61 +61,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.8293195458144416" />
-      <entry key="MS500" value="1.9632618940201478" />
-      <entry key="S2" value="1.9906861581012825" />
-      <entry key="S5" value="1.9962640014981925" />
-      <entry key="S10" value="1.9981302527717475" />
-      <entry key="S30" value="1.9993763620805294" />
-      <entry key="S60" value="1.9996885105450053" />
-      <entry key="M2" value="2.0017820617740885" />
-      <entry key="M5" value="2.484504869138611" />
-      <entry key="M10" value="6.171640072706335" />
-      <entry key="M15" value="11.944391946578289" />
-      <entry key="M30" value="35.555880113046165" />
-      <entry key="H1" value="85.5293179219165" />
-      <entry key="H2" value="148.58374549774686" />
-      <entry key="H4" value="201.452986793499" />
-      <entry key="D1" value="263.1617992417947" />
-      <entry key="W1" value="275.82237391438593" />
+      <entry key="MS100" value="1.000013656998763" />
+      <entry key="MS500" value="1.1064369784507642" />
+      <entry key="S2" value="1.6821348147855577" />
+      <entry key="S5" value="2.7298607896705613" />
+      <entry key="S10" value="3.8158465672882387" />
+      <entry key="S30" value="5.252066475979176" />
+      <entry key="S60" value="6.196585946487499" />
+      <entry key="M2" value="7.176589233142443" />
+      <entry key="M5" value="8.795775027072462" />
+      <entry key="M10" value="12.139051674168385" />
+      <entry key="M15" value="15.956960370964447" />
+      <entry key="M30" value="31.77633387889278" />
+      <entry key="H1" value="73.92919110097532" />
+      <entry key="H2" value="139.64338730318772" />
+      <entry key="H4" value="202.46542298893414" />
+      <entry key="D1" value="282.73286454898164" />
+      <entry key="W1" value="300.0038058691764" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="3.500687967875196E-279" />
-      <entry key="S30" value="1.5183939592140305E-93" />
-      <entry key="S60" value="3.8966574897134993E-47" />
-      <entry key="M2" value="6.242321274745068E-24" />
-      <entry key="M5" value="5.225627478103259E-10" />
-      <entry key="M10" value="2.2859631401453693E-5" />
-      <entry key="M15" value="8.054640267020199E-4" />
-      <entry key="M30" value="0.028380698136268985" />
-      <entry key="H1" value="0.1684657179852001" />
-      <entry key="H2" value="0.4104457552286296" />
-      <entry key="H4" value="0.6406604055415216" />
-      <entry key="D1" value="0.9284773507784896" />
-      <entry key="W1" value="0.9894546686146457" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="9.477741360558991E-119" />
+      <entry key="S60" value="9.735369207461516E-60" />
+      <entry key="M2" value="3.120155317842605E-30" />
+      <entry key="M5" value="1.5764147337939476E-12" />
+      <entry key="M10" value="1.2555535567206806E-6" />
+      <entry key="M15" value="1.1638316453375881E-4" />
+      <entry key="M30" value="0.01078810291634999" />
+      <entry key="H1" value="0.10386579281144477" />
+      <entry key="H2" value="0.32228216334672477" />
+      <entry key="H4" value="0.5676990077027803" />
+      <entry key="D1" value="0.9099545254173597" />
+      <entry key="W1" value="0.9866103563225057" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9776447080861002" />
-      <entry key="MS500" value="1.5588823977934028" />
-      <entry key="S2" value="1.866960841173558" />
-      <entry key="S5" value="1.944650623154379" />
-      <entry key="S10" value="1.971956540879409" />
-      <entry key="S30" value="1.990568974037068" />
-      <entry key="S60" value="1.9952743847709316" />
-      <entry key="M2" value="1.9995723063544744" />
-      <entry key="M5" value="2.4836086408021028" />
-      <entry key="M10" value="6.171152149829564" />
-      <entry key="M15" value="11.944775521480638" />
-      <entry key="M30" value="35.58380724588005" />
-      <entry key="H1" value="85.69719831487807" />
-      <entry key="H2" value="148.9936339978491" />
-      <entry key="H4" value="202.0932496822709" />
-      <entry key="D1" value="264.0901862834613" />
-      <entry key="W1" value="276.81181496322483" />
+      <entry key="MS100" value="0.959277495267057" />
+      <entry key="MS500" value="1.0977119727546918" />
+      <entry key="S2" value="1.6793525368604474" />
+      <entry key="S5" value="2.7282964903973506" />
+      <entry key="S10" value="3.814788035869318" />
+      <entry key="S30" value="5.248704789999643" />
+      <entry key="S60" value="6.189734373232377" />
+      <entry key="M2" value="7.169293420543791" />
+      <entry key="M5" value="8.791082937970744" />
+      <entry key="M10" value="12.136193172590321" />
+      <entry key="M15" value="15.95497558880087" />
+      <entry key="M30" value="31.785831227700687" />
+      <entry key="H1" value="74.03210617233916" />
+      <entry key="H2" value="139.96492830922858" />
+      <entry key="H4" value="203.03261563572025" />
+      <entry key="D1" value="283.64270454614086" />
+      <entry key="W1" value="300.9903989192365" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -292,7 +300,7 @@
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
       <workItem from="1798104413826" duration="7194000" />
-      <workItem from="1798127271420" duration="2489000" />
+      <workItem from="1798127271420" duration="5040000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -374,7 +382,47 @@
       <option name="project" value="LOCAL" />
       <updated>1798130588203</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="feat: Add SQS configuration to .env.example and update README for project clarity">
+      <option name="closed" value="true" />
+      <created>1798131062732</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1798131062732</updated>
+    </task>
+    <task id="LOCAL-00012" summary="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition">
+      <option name="closed" value="true" />
+      <created>1798132108920</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1798132108920</updated>
+    </task>
+    <task id="LOCAL-00013" summary="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition">
+      <option name="closed" value="true" />
+      <created>1798132113734</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1798132113734</updated>
+    </task>
+    <task id="LOCAL-00014" summary="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs">
+      <option name="closed" value="true" />
+      <created>1798132364110</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1798132364110</updated>
+    </task>
+    <task id="LOCAL-00015" summary="Files: upgrade: update delete confirmation message">
+      <option name="closed" value="true" />
+      <created>1798132611977</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1798132611977</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -391,6 +439,10 @@
     <MESSAGE value="Laravel File Handle: feat: Add file upload route to API using FileUploadController" />
     <MESSAGE value="Files: feat: Add file listing, download, retry and frontend with idempotent uploads&#10;&#10;Backend&#10;- Add GET /api/files, GET /api/files/{uuid}, GET /api/files/{uuid}/download&#10;  (temporary S3 URL) and POST /api/files/{uuid}/retry&#10;- Require a UUID Idempotency-Key on upload; repeat requests return the&#10;  existing file, and a mismatched checksum is rejected with 409&#10;- Store file_checksum and idempotency_key on processed_files&#10;- Enable 'throw' on the s3 disk so S3 failures surface instead of&#10;  being silently ignored&#10;- Make processing_until fillable and prevent silently discarded&#10;  attributes outside production&#10;- Drop duplicate deliveries while another worker holds the processing&#10;  lease instead of releasing them (lease 150s &lt; retry_after 180s)&#10;- Raise database queue retry_after default to 180s&#10;- Fix down() of the processing_until migration&#10;- Add CORS config for the Vite dev server&#10;&#10;Docker&#10;- Add scheduler service running schedule:work for outbox:publish&#10;- Only the app container runs composer install and migrations;&#10;  queue and scheduler wait for it to be healthy&#10;&#10;Frontend&#10;- Add React + Vite app for uploading, listing, downloading and&#10;  retrying files&#10;&#10;Tests&#10;- Add feature tests for the file API and ProcessFileJob" />
     <MESSAGE value="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths" />
-    <option name="LAST_COMMIT_MESSAGE" value="Files: fix: Repair upload idempotency, processing output and upload UI&#10;&#10;- Add file_checksum column (in the pending idempotency migration) and&#10;  make it fillable; uploads previously failed with a mass-assignment error&#10;- Use ProcessedFile::processedPath() instead of the non-existent&#10;  processed_path column in ProcessFileJob and download()&#10;- Store uploads under a server-generated UUID so concurrent requests&#10;  reusing an Idempotency-Key cannot overwrite each other's S3 object&#10;- Delete the uploaded S3 object when the database write fails&#10;- Format responses with ProcessedFileResource; drop per-file S3 exists()&#10;  calls from list/show/upload responses&#10;- Remove unused FileController and the unreachable putFileAs result check&#10;- FileUpload.jsx: remove module-level useRef (blank page) and reuse the&#10;  stored idempotency key when retrying the same file&#10;- Update feature tests for the current API; add tests for invalid keys,&#10;  key reuse with a different file and server-generated storage paths" />
+    <MESSAGE value="feat: Add SQS configuration to .env.example and update README for project clarity" />
+    <MESSAGE value="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition" />
+    <MESSAGE value="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs" />
+    <MESSAGE value="Files: upgrade: update delete confirmation message" />
+    <option name="LAST_COMMIT_MESSAGE" value="Files: upgrade: update delete confirmation message" />
   </component>
 </project>

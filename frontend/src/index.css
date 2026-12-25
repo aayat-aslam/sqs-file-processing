@@ -92,6 +92,23 @@ button:disabled {
     margin-top: 15px;
 }
 
+.file-thumbnail {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    object-fit: cover;
+}
+
+.file-thumbnail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+}
+
 .file-info {
     flex: 1;
     min-width: 0;
@@ -132,6 +149,17 @@ button:disabled {
     display: flex;
     gap: 8px;
     align-items: center;
+}
+
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.delete-button:hover:not(:disabled) {
+    background: #fecaca;
 }
 
 .status-badge {

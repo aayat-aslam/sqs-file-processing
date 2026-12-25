@@ -7,11 +7,13 @@ use App\Models\OutboxMessage;
 use App\Models\ProcessedFile;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Throwable;
 
 class FileUploadController extends Controller
@@ -115,7 +117,7 @@ class FileUploadController extends Controller
     }
 
     /**
-     * Generate a temporary download URL.
+     * Generate a temporary download URL for the original uploaded file.
      */
     public function download(string $uuid): JsonResponse
     {
@@ -129,15 +131,57 @@ class FileUploadController extends Controller
 
         $disk = Storage::disk('s3');
 
-        if (! $disk->exists($file->processedPath())) {
+        if (! $disk->exists($file->s3_path)) {
             return response()->json([
-                'message' => 'Processed file not found in S3.',
+                'message' => 'Original file not found in S3.',
             ], 404);
         }
 
+        // Header-safe version of the name the user uploaded.
+        $filename = str_replace(['/', '\\', '%'], '_', $file->original_name) ?: 'download';
+
+        // Signed with Content-Disposition: attachment, so the browser saves the
+        // original file under its original name instead of displaying it.
         return response()->json([
-            'download_url' => $disk->temporaryUrl($file->processedPath(), now()->addMinutes(10)),
+            'download_url' => $disk->temporaryUrl($file->s3_path, now()->addMinutes(10), [
+                'ResponseContentDisposition' => HeaderUtils::makeDisposition(
+                    HeaderUtils::DISPOSITION_ATTACHMENT,
+                    $filename,
+                    Str::ascii($filename) ?: 'download',
+                ),
+            ]),
+            'filename' => $filename,
         ]);
+    }
+
+    /**
+     * Redirect to a short-lived signed S3 URL that shows the original image inline.
+     *
+     * The frontend uses this stable URL as the <img> src, so the list can refresh
+     * without the image reloading every time a new signed URL is generated.
+     */
+    public function thumbnail(string $uuid): RedirectResponse|JsonResponse
+    {
+        $file = ProcessedFile::where('file_uuid', $uuid)->firstOrFail();
+
+        $mimeType = $file->previewMimeType();
+
+        if ($mimeType === null) {
+            return response()->json([
+                'message' => 'This file type has no thumbnail.',
+            ], 404);
+        }
+
+        $expiresInSeconds = 600;
+
+        $url = Storage::disk('s3')->temporaryUrl($file->s3_path, now()->addSeconds($expiresInSeconds), [
+            'ResponseContentType' => $mimeType,
+            'ResponseContentDisposition' => HeaderUtils::DISPOSITION_INLINE,
+        ]);
+
+        // Let the browser reuse the redirect until shortly before the signed URL expires.
+        return redirect()->away($url)
+            ->header('Cache-Control', 'private, max-age='.($expiresInSeconds - 60));
     }
 
     /**
@@ -179,6 +223,48 @@ class FileUploadController extends Controller
             'message' => 'File queued for retry.',
             'data' => new ProcessedFileResource($file),
         ], 202);
+    }
+
+    /**
+     * Delete a file from S3 (original and processed output) and the database.
+     */
+    public function destroy(string $uuid): JsonResponse
+    {
+        $deleted = DB::transaction(function () use ($uuid): bool {
+            $file = ProcessedFile::where('file_uuid', $uuid)->lockForUpdate()->firstOrFail();
+
+            // A worker holds the processing lease; deleting now would race with it.
+            if (
+                $file->status === 'processing'
+                && $file->processing_until
+                && $file->processing_until->isFuture()
+            ) {
+                return false;
+            }
+
+            // Delete from S3 first: if AWS fails, the s3 disk throws, the transaction
+            // rolls back and the record is kept so the delete can be retried.
+            Storage::disk('s3')->delete([
+                $file->s3_path,
+                $file->processedPath(),
+            ]);
+
+            OutboxMessage::where('file_uuid', $file->file_uuid)->delete();
+
+            $file->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return response()->json([
+                'message' => 'The file is being processed. Try again in a moment.',
+            ], 409);
+        }
+
+        return response()->json([
+            'message' => 'File deleted successfully.',
+        ]);
     }
 
     private function existingUploadResponse(ProcessedFile $file, string $checksum): JsonResponse

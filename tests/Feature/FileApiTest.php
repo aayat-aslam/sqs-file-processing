@@ -111,18 +111,24 @@ class FileApiTest extends TestCase
             ->assertJsonPath('data.file_uuid', $file->file_uuid);
     }
 
-    public function test_download_returns_signed_url_for_completed_file(): void
+    public function test_download_returns_signed_attachment_url_for_original_file(): void
     {
         Storage::disk('s3')->buildTemporaryUrlsUsing(
-            fn (string $path): string => "https://s3.test/{$path}?signed"
+            fn (string $path, $expiration, array $options): string => "https://s3.test/{$path}?disposition=".rawurlencode($options['ResponseContentDisposition'] ?? '')
         );
 
-        $file = ProcessedFile::factory()->completed()->create();
-        Storage::disk('s3')->put($file->processedPath(), 'result');
+        $file = ProcessedFile::factory()->completed()->create(['original_name' => 'Annual Report.pdf']);
+        Storage::disk('s3')->put($file->s3_path, 'original contents');
 
-        $this->getJson("/api/files/{$file->file_uuid}/download")
+        $response = $this->getJson("/api/files/{$file->file_uuid}/download")
             ->assertOk()
-            ->assertJsonPath('download_url', "https://s3.test/processed/{$file->file_uuid}/result.txt?signed");
+            ->assertJsonPath('filename', 'Annual Report.pdf');
+
+        $this->assertStringStartsWith("https://s3.test/{$file->s3_path}?", $response->json('download_url'));
+        $this->assertStringContainsString(
+            rawurlencode('attachment; filename="Annual Report.pdf"'),
+            $response->json('download_url')
+        );
     }
 
     public function test_download_is_rejected_until_file_is_completed(): void
@@ -151,5 +157,98 @@ class FileApiTest extends TestCase
         $this->postJson("/api/files/{$file->file_uuid}/retry")->assertConflict();
 
         $this->assertSame(0, OutboxMessage::count());
+    }
+
+    public function test_delete_removes_file_from_s3_and_database(): void
+    {
+        $file = ProcessedFile::factory()->completed()->create();
+        Storage::disk('s3')->put($file->s3_path, 'original');
+        Storage::disk('s3')->put($file->processedPath(), 'result');
+        OutboxMessage::create([
+            'message_uuid' => (string) Str::uuid(),
+            'file_uuid' => $file->file_uuid,
+            'payload' => ['file_uuid' => $file->file_uuid],
+        ]);
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertOk();
+
+        Storage::disk('s3')->assertMissing($file->s3_path);
+        Storage::disk('s3')->assertMissing($file->processedPath());
+        $this->assertModelMissing($file);
+        $this->assertSame(0, OutboxMessage::count());
+    }
+
+    public function test_delete_works_when_file_has_no_processed_output(): void
+    {
+        $file = ProcessedFile::factory()->create();
+        Storage::disk('s3')->put($file->s3_path, 'original');
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertOk();
+
+        Storage::disk('s3')->assertMissing($file->s3_path);
+        $this->assertModelMissing($file);
+    }
+
+    public function test_delete_is_rejected_while_a_worker_holds_the_lease(): void
+    {
+        $file = ProcessedFile::factory()->processing()->create();
+        Storage::disk('s3')->put($file->s3_path, 'original');
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertConflict();
+
+        Storage::disk('s3')->assertExists($file->s3_path);
+        $this->assertModelExists($file);
+    }
+
+    public function test_delete_is_allowed_when_processing_lease_expired(): void
+    {
+        $file = ProcessedFile::factory()->processing()->create(['processing_until' => now()->subMinute()]);
+
+        $this->deleteJson("/api/files/{$file->file_uuid}")->assertOk();
+
+        $this->assertModelMissing($file);
+    }
+
+    public function test_delete_unknown_file_returns_not_found(): void
+    {
+        $this->deleteJson('/api/files/'.Str::uuid())->assertNotFound();
+    }
+
+    public function test_image_files_have_a_thumbnail_url_and_other_files_do_not(): void
+    {
+        $image = ProcessedFile::factory()->create(['original_name' => 'photo.JPG']);
+        $document = ProcessedFile::factory()->create(['original_name' => 'report.pdf']);
+
+        $this->getJson("/api/files/{$image->file_uuid}")
+            ->assertOk()
+            ->assertJsonPath('data.thumbnail_url', route('files.thumbnail', $image->file_uuid));
+
+        $this->getJson("/api/files/{$document->file_uuid}")
+            ->assertOk()
+            ->assertJsonPath('data.thumbnail_url', null);
+    }
+
+    public function test_thumbnail_redirects_to_signed_inline_image_url(): void
+    {
+        Storage::disk('s3')->buildTemporaryUrlsUsing(
+            fn (string $path, $expiration, array $options): string => "https://s3.test/{$path}?".http_build_query($options)
+        );
+
+        $file = ProcessedFile::factory()->create(['original_name' => 'logo.svg']);
+
+        $response = $this->get("/api/files/{$file->file_uuid}/thumbnail");
+
+        $response->assertRedirect("https://s3.test/{$file->s3_path}?".http_build_query([
+            'ResponseContentType' => 'image/svg+xml',
+            'ResponseContentDisposition' => 'inline',
+        ]));
+        $this->assertStringContainsString('max-age=540', $response->headers->get('Cache-Control'));
+    }
+
+    public function test_thumbnail_is_not_available_for_non_image_files(): void
+    {
+        $file = ProcessedFile::factory()->create(['original_name' => 'archive.zip']);
+
+        $this->getJson("/api/files/{$file->file_uuid}/thumbnail")->assertNotFound();
     }
 }

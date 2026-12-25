@@ -45,4 +45,8 @@ export const retryFile = (uuid) => {
     return api.post(`/files/${uuid}/retry`);
 };
 
+export const deleteFile = (uuid) => {
+    return api.delete(`/files/${uuid}`);
+};
+
 export default api;

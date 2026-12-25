@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FileUploadController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('files')->group(function () {
 
@@ -13,6 +13,10 @@ Route::prefix('files')->group(function () {
 
     Route::get('/{uuid}/download', [FileUploadController::class, 'download']);
 
+    Route::get('/{uuid}/thumbnail', [FileUploadController::class, 'thumbnail'])->name('files.thumbnail');
+
     Route::post('/{uuid}/retry', [FileUploadController::class, 'retry']);
+
+    Route::delete('/{uuid}', [FileUploadController::class, 'destroy']);
 
 });

@@ -398,9 +398,9 @@ Open **http://localhost:5173**.
 ### Try it
 
 1. Click **Select File**, choose a file under 10 MB and click **Upload File**.
-2. The file appears in **Uploaded Files** as `Pending`.
+2. The file appears in **Uploaded Files** as `Pending`. Images (JPG, PNG, GIF, WebP, SVG, AVIF, BMP) show a thumbnail; other files show a file icon.
 3. Within about a minute the scheduler publishes it, the worker processes it, and the status changes to `Completed`. The list refreshes itself every 5 seconds.
-4. Click the download icon to open the processed result.
+4. Click the download icon to save the original file to your computer, or the trash icon to delete it from the app and from S3.
 
 ### Other frontend commands
 
@@ -482,8 +482,10 @@ Base URL: `http://localhost:8000/api`. Always send `Accept: application/json`.
 | `POST` | `/files` | Upload a file. |
 | `GET` | `/files` | List files, newest first, 20 per page (`?page=2`). |
 | `GET` | `/files/{uuid}` | Get one file. |
-| `GET` | `/files/{uuid}/download` | Get a temporary download link for a completed file. |
+| `GET` | `/files/{uuid}/download` | Get a temporary link that downloads the original file. |
+| `GET` | `/files/{uuid}/thumbnail` | Redirects to a temporary link that shows an image upload inline. Used by the list's thumbnails; `404` for non-image files. |
 | `POST` | `/files/{uuid}/retry` | Re-queue a failed file. |
+| `DELETE` | `/files/{uuid}` | Delete a file from S3 (original and processed output) and the database. |
 
 ### Upload a file
 
@@ -547,6 +549,19 @@ curl -X POST -H "Accept: application/json" http://localhost:8000/api/files/{uuid
 - `202` → queued again; status is back to `pending`.
 - `409` → only files with status `failed` can be retried.
 
+### Delete a file
+
+```bash
+curl -X DELETE -H "Accept: application/json" http://localhost:8000/api/files/{uuid}
+```
+
+Deletes `uploads/{uuid}/original` and `processed/{uuid}/result.txt` from S3, then the database record and its outbox messages.
+
+- `200` → deleted.
+- `409` → a worker is processing the file right now; try again once it finishes.
+- `404` → no such file.
+- `500` → S3 refused the delete (for example, missing `s3:DeleteObject` permission). Nothing is removed from the database, so you can retry.
+
 ---
 
 ## Running tests
@@ -576,7 +591,7 @@ vendor/bin/pint
 | Start everything | `docker compose up -d` |
 | Stop everything | `docker compose down` |
 | Stop and **delete the database** | `docker compose down -v` |
-| Rebuild after changing the Dockerfile | `docker compose up -d --build` |
+| Rebuild after changing anything in `docker/php/` or after `git pull` | `docker compose up -d --build` |
 | Run an Artisan command | `docker compose exec app php artisan <command>` |
 | Run migrations | `docker compose exec app php artisan migrate` |
 | Open a shell in the app container | `docker compose exec app bash` |
@@ -595,6 +610,7 @@ vendor/bin/pint
 
 **Files stay `Pending` forever**
 The scheduler is not running. Check `docker compose ps` for the `scheduler` service, or run `php artisan schedule:work`. You can publish immediately with `php artisan outbox:publish`.
+If `queue` and `scheduler` are stuck in `Created` and `app` stays `health: starting`, the Docker image is out of date (the startup script is baked into it). Run `docker compose up -d --build`.
 
 **Files go `Pending` → `Processing` and then `Failed`**
 Read the error shown in the list or in `storage/logs/laravel.log`. The usual causes are wrong AWS credentials, a wrong bucket or region, or missing IAM permissions.

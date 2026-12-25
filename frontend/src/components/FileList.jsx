@@ -1,13 +1,15 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, RefreshCw, FileText } from "lucide-react";
-import { getFileDownloadUrl, getFiles, retryFile } from "../api/fileApi";
+import { Download, RefreshCw, Trash2 } from "lucide-react";
+import { deleteFile, getFileDownloadUrl, getFiles, retryFile } from "../api/fileApi";
+import FileThumbnail from "./FileThumbnail";
 import StatusBadge from "./StatusBadge";
 
 export default function FileList({ refreshKey }) {
     const [files, setFiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [deletingUuid, setDeletingUuid] = useState(null);
 
     const fetchFiles = useCallback(async () => {
         try {
@@ -30,21 +32,18 @@ export default function FileList({ refreshKey }) {
     }, [fetchFiles, refreshKey]);
 
     const handleDownload = async (uuid) => {
-        // Open the tab synchronously, while still inside the click, so popup
-        // blockers allow it; point it at the signed URL once it arrives.
-        const downloadWindow = window.open("", "_blank");
-
         try {
             const response = await getFileDownloadUrl(uuid);
 
-            if (downloadWindow) {
-                downloadWindow.opener = null;
-                downloadWindow.location.href = response.data.download_url;
-            } else {
-                window.location.assign(response.data.download_url);
-            }
+            // The signed URL is served with Content-Disposition: attachment, so
+            // the browser saves the file and this page stays open.
+            const link = document.createElement("a");
+            link.href = response.data.download_url;
+            link.download = response.data.filename ?? "";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
         } catch {
-            downloadWindow?.close();
             alert("Unable to download file.");
         }
     };
@@ -58,6 +57,31 @@ export default function FileList({ refreshKey }) {
                 error.response?.data?.message ||
                 "Unable to retry processing."
             );
+        }
+    };
+
+    const handleDelete = async (file) => {
+        const confirmed = window.confirm(
+            `Delete "${file.original_name}"? This will permanently remove it from the system and cannot be undone.`
+        );
+
+        if (!confirmed) return;
+
+        setDeletingUuid(file.file_uuid);
+
+        try {
+            await deleteFile(file.file_uuid);
+
+            setFiles((current) =>
+                current.filter((item) => item.file_uuid !== file.file_uuid)
+            );
+        } catch (error) {
+            alert(
+                error.response?.data?.message ||
+                "Unable to delete file."
+            );
+        } finally {
+            setDeletingUuid(null);
         }
     };
 
@@ -84,7 +108,7 @@ export default function FileList({ refreshKey }) {
             {files.map((file) => (
                 <div className="file-row" key={file.file_uuid}>
 
-                    <FileText size={25} />
+                    <FileThumbnail file={file} />
 
                     <div className="file-info">
                         <strong>{file.original_name}</strong>
@@ -99,7 +123,7 @@ export default function FileList({ refreshKey }) {
                     {file.status === "completed" && (
                         <button
                             onClick={() => handleDownload(file.file_uuid)}
-                            title="Download processed file"
+                            title="Download original file"
                         >
                             <Download size={18} />
                         </button>
@@ -110,6 +134,18 @@ export default function FileList({ refreshKey }) {
                             onClick={() => handleRetry(file.file_uuid)}
                         >
                             Retry
+                        </button>
+                    )}
+
+                    {file.status !== "processing" && (
+                        <button
+                            className="delete-button"
+                            onClick={() => handleDelete(file)}
+                            disabled={deletingUuid === file.file_uuid}
+                            title="Delete file"
+                            aria-label={`Delete ${file.original_name}`}
+                        >
+                            <Trash2 size={18} />
                         </button>
                     )}
 
