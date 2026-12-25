@@ -2,6 +2,10 @@
 
 A Laravel 13 + React application that uploads files to **Amazon S3** and processes them in the background through a **queue** (Amazon SQS or the database queue). It is designed so that a file is **never lost and never processed twice**, even when requests are retried, workers crash, or the queue delivers the same message more than once.
 
+![Dashboard showing upload card, status totals and the file list with thumbnails](docs/images/dashboard.png)
+
+*The dashboard at http://localhost:5173: drag-and-drop upload, live status totals, image thumbnails, and download, retry and delete actions. (Shown with sample data.)*
+
 ---
 
 ## Table of contents
@@ -127,6 +131,7 @@ pending ──► processing ──► completed
 ├── docker/
 │   ├── nginx/default.conf                          # web server config
 │   └── php/                                        # Dockerfile, php.ini, entrypoint.sh
+├── docs/images/                                    # README screenshots
 ├── frontend/                                       # React + Vite app
 │   └── src/
 │       ├── api/fileApi.js                          # API client
