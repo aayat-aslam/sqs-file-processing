@@ -4,8 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs">
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: upgrade: update delete confirmation message">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Http/Resources/ProcessedFileResource.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Resources/ProcessedFileResource.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Models/ProcessedFile.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/ProcessedFile.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/index.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/routes/api.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/api.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/Feature/FileApiTest.php" beforeDir="false" afterPath="$PROJECT_DIR$/tests/Feature/FileApiTest.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -53,23 +61,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000625391593432" />
-      <entry key="S5" value="1.02435650678845" />
-      <entry key="S10" value="1.2042871303761944" />
-      <entry key="S30" value="1.9163385235437709" />
-      <entry key="S60" value="2.35024982454111" />
-      <entry key="M2" value="2.6528721362194227" />
-      <entry key="M5" value="3.7148881489831638" />
-      <entry key="M10" value="7.009730641035712" />
-      <entry key="M15" value="10.85474294921385" />
-      <entry key="M30" value="26.885345141041558" />
-      <entry key="H1" value="69.3609453024789" />
-      <entry key="H2" value="135.0403030206211" />
-      <entry key="H4" value="197.48853329839756" />
-      <entry key="D1" value="276.9723851663369" />
-      <entry key="W1" value="294.0401419664892" />
+      <entry key="MS100" value="1.000013656998763" />
+      <entry key="MS500" value="1.1064369784507642" />
+      <entry key="S2" value="1.6821348147855577" />
+      <entry key="S5" value="2.7298607896705613" />
+      <entry key="S10" value="3.8158465672882387" />
+      <entry key="S30" value="5.252066475979176" />
+      <entry key="S60" value="6.196585946487499" />
+      <entry key="M2" value="7.176589233142443" />
+      <entry key="M5" value="8.795775027072462" />
+      <entry key="M10" value="12.139051674168385" />
+      <entry key="M15" value="15.956960370964447" />
+      <entry key="M30" value="31.77633387889278" />
+      <entry key="H1" value="73.92919110097532" />
+      <entry key="H2" value="139.64338730318772" />
+      <entry key="H4" value="202.46542298893414" />
+      <entry key="D1" value="282.73286454898164" />
+      <entry key="W1" value="300.0038058691764" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -77,37 +85,37 @@
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
       <entry key="S10" value="0.0" />
-      <entry key="S30" value="1.1408062323265484E-117" />
-      <entry key="S60" value="3.377582319243379E-59" />
-      <entry key="M2" value="5.811697100884878E-30" />
-      <entry key="M5" value="2.02172084310319E-12" />
-      <entry key="M10" value="1.421872301967795E-6" />
-      <entry key="M15" value="1.2644657282542566E-4" />
-      <entry key="M30" value="0.011244846500749847" />
-      <entry key="H1" value="0.10604172056671764" />
-      <entry key="H2" value="0.3256404774697363" />
-      <entry key="H4" value="0.5706491719697253" />
-      <entry key="D1" value="0.9107409518267555" />
-      <entry key="W1" value="0.9867321220946473" />
+      <entry key="S30" value="9.477741360558991E-119" />
+      <entry key="S60" value="9.735369207461516E-60" />
+      <entry key="M2" value="3.120155317842605E-30" />
+      <entry key="M5" value="1.5764147337939476E-12" />
+      <entry key="M10" value="1.2555535567206806E-6" />
+      <entry key="M15" value="1.1638316453375881E-4" />
+      <entry key="M30" value="0.01078810291634999" />
+      <entry key="H1" value="0.10386579281144477" />
+      <entry key="H2" value="0.32228216334672477" />
+      <entry key="H4" value="0.5676990077027803" />
+      <entry key="D1" value="0.9099545254173597" />
+      <entry key="W1" value="0.9866103563225057" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.006087223278597653" />
-      <entry key="MS500" value="0.3604822178650562" />
-      <entry key="S2" value="0.7749137873165045" />
-      <entry key="S5" value="0.9259697492711092" />
-      <entry key="S10" value="1.1454773798875728" />
-      <entry key="S30" value="1.8811548738357937" />
-      <entry key="S60" value="2.3272966242726807" />
-      <entry key="M2" value="2.6395105501386547" />
-      <entry key="M5" value="3.708934830164984" />
-      <entry key="M10" value="7.00652204458701" />
-      <entry key="M15" value="10.852604861195523" />
-      <entry key="M30" value="26.895253393603944" />
-      <entry key="H1" value="69.46602070360561" />
-      <entry key="H2" value="135.3651967562581" />
-      <entry key="H4" value="198.0586745421772" />
-      <entry key="D1" value="277.88301166756344" />
-      <entry key="W1" value="295.02685680540196" />
+      <entry key="MS100" value="0.959277495267057" />
+      <entry key="MS500" value="1.0977119727546918" />
+      <entry key="S2" value="1.6793525368604474" />
+      <entry key="S5" value="2.7282964903973506" />
+      <entry key="S10" value="3.814788035869318" />
+      <entry key="S30" value="5.248704789999643" />
+      <entry key="S60" value="6.189734373232377" />
+      <entry key="M2" value="7.169293420543791" />
+      <entry key="M5" value="8.791082937970744" />
+      <entry key="M10" value="12.136193172590321" />
+      <entry key="M15" value="15.95497558880087" />
+      <entry key="M30" value="31.785831227700687" />
+      <entry key="H1" value="74.03210617233916" />
+      <entry key="H2" value="139.96492830922858" />
+      <entry key="H4" value="203.03261563572025" />
+      <entry key="D1" value="283.64270454614086" />
+      <entry key="W1" value="300.9903989192365" />
     </decayedShown>
   </component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.1_1/bin/php">
@@ -292,7 +300,7 @@
       <workItem from="1798092710280" duration="2740000" />
       <workItem from="1798097127514" duration="691000" />
       <workItem from="1798104413826" duration="7194000" />
-      <workItem from="1798127271420" duration="4050000" />
+      <workItem from="1798127271420" duration="5040000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -406,7 +414,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798132364110</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="Files: upgrade: update delete confirmation message">
+      <option name="closed" value="true" />
+      <created>1798132611977</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1798132611977</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -426,6 +442,7 @@
     <MESSAGE value="feat: Add SQS configuration to .env.example and update README for project clarity" />
     <MESSAGE value="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition" />
     <MESSAGE value="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs" />
-    <option name="LAST_COMMIT_MESSAGE" value="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs" />
+    <MESSAGE value="Files: upgrade: update delete confirmation message" />
+    <option name="LAST_COMMIT_MESSAGE" value="Files: upgrade: update delete confirmation message" />
   </component>
 </project>

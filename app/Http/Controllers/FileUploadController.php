@@ -7,6 +7,7 @@ use App\Models\OutboxMessage;
 use App\Models\ProcessedFile;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -151,6 +152,36 @@ class FileUploadController extends Controller
             ]),
             'filename' => $filename,
         ]);
+    }
+
+    /**
+     * Redirect to a short-lived signed S3 URL that shows the original image inline.
+     *
+     * The frontend uses this stable URL as the <img> src, so the list can refresh
+     * without the image reloading every time a new signed URL is generated.
+     */
+    public function thumbnail(string $uuid): RedirectResponse|JsonResponse
+    {
+        $file = ProcessedFile::where('file_uuid', $uuid)->firstOrFail();
+
+        $mimeType = $file->previewMimeType();
+
+        if ($mimeType === null) {
+            return response()->json([
+                'message' => 'This file type has no thumbnail.',
+            ], 404);
+        }
+
+        $expiresInSeconds = 600;
+
+        $url = Storage::disk('s3')->temporaryUrl($file->s3_path, now()->addSeconds($expiresInSeconds), [
+            'ResponseContentType' => $mimeType,
+            'ResponseContentDisposition' => HeaderUtils::DISPOSITION_INLINE,
+        ]);
+
+        // Let the browser reuse the redirect until shortly before the signed URL expires.
+        return redirect()->away($url)
+            ->header('Cache-Control', 'private, max-age='.($expiresInSeconds - 60));
     }
 
     /**

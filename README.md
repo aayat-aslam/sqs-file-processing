@@ -398,7 +398,7 @@ Open **http://localhost:5173**.
 ### Try it
 
 1. Click **Select File**, choose a file under 10 MB and click **Upload File**.
-2. The file appears in **Uploaded Files** as `Pending`.
+2. The file appears in **Uploaded Files** as `Pending`. Images (JPG, PNG, GIF, WebP, SVG, AVIF, BMP) show a thumbnail; other files show a file icon.
 3. Within about a minute the scheduler publishes it, the worker processes it, and the status changes to `Completed`. The list refreshes itself every 5 seconds.
 4. Click the download icon to save the original file to your computer, or the trash icon to delete it from the app and from S3.
 
@@ -483,6 +483,7 @@ Base URL: `http://localhost:8000/api`. Always send `Accept: application/json`.
 | `GET` | `/files` | List files, newest first, 20 per page (`?page=2`). |
 | `GET` | `/files/{uuid}` | Get one file. |
 | `GET` | `/files/{uuid}/download` | Get a temporary link that downloads the original file. |
+| `GET` | `/files/{uuid}/thumbnail` | Redirects to a temporary link that shows an image upload inline. Used by the list's thumbnails; `404` for non-image files. |
 | `POST` | `/files/{uuid}/retry` | Re-queue a failed file. |
 | `DELETE` | `/files/{uuid}` | Delete a file from S3 (original and processed output) and the database. |
 

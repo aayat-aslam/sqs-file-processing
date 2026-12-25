@@ -213,4 +213,42 @@ class FileApiTest extends TestCase
     {
         $this->deleteJson('/api/files/'.Str::uuid())->assertNotFound();
     }
+
+    public function test_image_files_have_a_thumbnail_url_and_other_files_do_not(): void
+    {
+        $image = ProcessedFile::factory()->create(['original_name' => 'photo.JPG']);
+        $document = ProcessedFile::factory()->create(['original_name' => 'report.pdf']);
+
+        $this->getJson("/api/files/{$image->file_uuid}")
+            ->assertOk()
+            ->assertJsonPath('data.thumbnail_url', route('files.thumbnail', $image->file_uuid));
+
+        $this->getJson("/api/files/{$document->file_uuid}")
+            ->assertOk()
+            ->assertJsonPath('data.thumbnail_url', null);
+    }
+
+    public function test_thumbnail_redirects_to_signed_inline_image_url(): void
+    {
+        Storage::disk('s3')->buildTemporaryUrlsUsing(
+            fn (string $path, $expiration, array $options): string => "https://s3.test/{$path}?".http_build_query($options)
+        );
+
+        $file = ProcessedFile::factory()->create(['original_name' => 'logo.svg']);
+
+        $response = $this->get("/api/files/{$file->file_uuid}/thumbnail");
+
+        $response->assertRedirect("https://s3.test/{$file->s3_path}?".http_build_query([
+            'ResponseContentType' => 'image/svg+xml',
+            'ResponseContentDisposition' => 'inline',
+        ]));
+        $this->assertStringContainsString('max-age=540', $response->headers->get('Cache-Control'));
+    }
+
+    public function test_thumbnail_is_not_available_for_non_image_files(): void
+    {
+        $file = ProcessedFile::factory()->create(['original_name' => 'archive.zip']);
+
+        $this->getJson("/api/files/{$file->file_uuid}/thumbnail")->assertNotFound();
+    }
 }

@@ -21,6 +21,9 @@ class ProcessedFileResource extends JsonResource
         return [
             'file_uuid' => $this->file_uuid,
             'original_name' => $this->original_name,
+            'thumbnail_url' => $this->previewMimeType() !== null
+                ? route('files.thumbnail', $this->file_uuid)
+                : null,
             'status' => $this->status,
             'attempts' => $this->attempts,
             'error_message' => $this->error_message,

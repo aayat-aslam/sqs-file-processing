@@ -1,7 +1,8 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, RefreshCw, FileText, Trash2 } from "lucide-react";
+import { Download, RefreshCw, Trash2 } from "lucide-react";
 import { deleteFile, getFileDownloadUrl, getFiles, retryFile } from "../api/fileApi";
+import FileThumbnail from "./FileThumbnail";
 import StatusBadge from "./StatusBadge";
 
 export default function FileList({ refreshKey }) {
@@ -107,7 +108,7 @@ export default function FileList({ refreshKey }) {
             {files.map((file) => (
                 <div className="file-row" key={file.file_uuid}>
 
-                    <FileText size={25} />
+                    <FileThumbnail file={file} />
 
                     <div className="file-info">
                         <strong>{file.original_name}</strong>
