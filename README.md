@@ -151,10 +151,11 @@ pending ──► processing ──► completed
 
 - [Git](https://git-scm.com/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose v2)
-- [Node.js](https://nodejs.org/) 22 or newer, with npm (for the frontend)
 - An AWS account (see [AWS setup](#aws-setup))
 
 **For running without Docker, additionally:**
+
+- [Node.js](https://nodejs.org/) 22 or newer, with npm (for the frontend)
 
 - PHP 8.3+ with extensions `pdo_mysql`, `bcmath`, `intl`, `zip`, `pcntl`
 - [Composer](https://getcomposer.org/) 2
@@ -222,12 +223,13 @@ Create an **access key** for the user and keep the *Access key ID* and *Secret a
 
 ## Quick start with Docker (recommended)
 
-Docker runs the whole backend: API, queue worker, scheduler, MySQL and Adminer. You only need to run the frontend on your machine.
+Docker runs everything: the React frontend, the API, the queue worker, the scheduler, MySQL and Adminer. One `docker compose up -d` starts the whole app.
 
 ### Services
 
 | Service | What it does | URL / port |
 |---|---|---|
+| `frontend` | Vite dev server for the React dashboard (live reload). On start it runs `npm install` into its own `node_modules` volume | http://localhost:5173 |
 | `nginx` | Web server in front of the API | http://localhost:8000 |
 | `app` | PHP-FPM running Laravel. On start it runs `composer install` (if `vendor/` is missing) and `php artisan migrate` | internal |
 | `queue` | `php artisan queue:work` – runs `ProcessFileJob` | internal |
@@ -236,6 +238,8 @@ Docker runs the whole backend: API, queue worker, scheduler, MySQL and Adminer. 
 | `adminer` | Database browser | http://localhost:8080 |
 
 `queue` and `scheduler` wait until `app` has finished installing and migrating, so they never start against a half-ready project.
+
+The `frontend` container keeps its own `node_modules` in a Docker volume, separate from any `frontend/node_modules` on your machine, because packages installed on macOS or Windows contain native binaries that do not run in the Linux container. Your source files are shared, so edits on your machine reload the page instantly.
 
 ### Step 1 – Clone the repository
 
@@ -275,7 +279,7 @@ You do **not** need to change any `DB_*` values. Inside Docker the containers ar
 
 > **Linux only:** set `DOCKER_UID` and `DOCKER_GID` in `.env` to the output of `id -u` and `id -g`, so files the containers write (logs, cache) belong to your user. macOS and Windows can keep the defaults.
 
-If ports 8000, 8080 or 3306 are already used on your machine, change `DOCKER_APP_PORT`, `DOCKER_ADMINER_PORT` or `DOCKER_DB_PORT` in `.env`.
+If ports 5173, 8000, 8080 or 3306 are already used on your machine, change `DOCKER_FRONTEND_PORT`, `DOCKER_APP_PORT`, `DOCKER_ADMINER_PORT` or `DOCKER_DB_PORT` in `.env`. The frontend's API URL and the API's allowed CORS origin follow these ports automatically.
 
 ### Step 3 – Build the images
 
@@ -303,8 +307,9 @@ docker compose up -d
 docker compose ps
 ```
 
-All six services should be `Up`, with `mysql` and `app` marked `(healthy)`. Then open:
+All seven services should be `Up`, with `mysql` and `app` marked `(healthy)`. Then open:
 
+- **http://localhost:5173 – the dashboard.** On the very first start, `npm install` runs first; follow it with `docker compose logs -f frontend` until Vite prints `ready`.
 - http://localhost:8000/up – Laravel health check, should show a green "Application up" page.
 - http://localhost:8080 – Adminer. Log in with:
 
@@ -318,7 +323,7 @@ All six services should be `Up`, with `mysql` and `app` marked `(healthy)`. Then
 
   You should see the `processed_files`, `outbox_messages` and `jobs` tables.
 
-Now continue with [Running the frontend](#running-the-frontend).
+Try an upload as described in [Using the dashboard](#using-the-dashboard).
 
 ---
 
@@ -388,6 +393,16 @@ All three are required. Without the scheduler, uploads stay `pending` forever. W
 
 The React app lives in [`frontend/`](frontend) and talks to the API at `http://localhost:8000/api`.
 
+**With Docker** it already runs in the `frontend` service at **http://localhost:5173**; there is nothing else to start. Useful commands:
+
+```bash
+docker compose logs -f frontend      # Vite output and errors
+docker compose restart frontend      # restart the dev server
+docker compose exec frontend npm install <package>   # add a package (also update package.json on your machine via git)
+```
+
+**Without Docker**, run it on your machine (stop the `frontend` container first if it is running, since both use port 5173):
+
 ```bash
 cd frontend
 cp .env.example .env    # sets VITE_API_BASE_URL=http://localhost:8000/api
@@ -397,15 +412,16 @@ npm run dev
 
 Open **http://localhost:5173**.
 
-- The backend only accepts browser requests from `http://localhost:5173` (see [`config/cors.php`](config/cors.php)). If you open the app on another address (for example `127.0.0.1:5173` or a different port), add it to `allowed_origins`.
-- If you changed `DOCKER_APP_PORT`, update `VITE_API_BASE_URL` in `frontend/.env` to match, then restart `npm run dev`.
+- The API only accepts browser requests from the origins in `CORS_ALLOWED_ORIGINS` (default `http://localhost:5173` and `http://127.0.0.1:5173`, see [`config/cors.php`](config/cors.php)). Docker sets it from `DOCKER_FRONTEND_PORT`; without Docker, set it in `.env` if you use another address.
+- Without Docker, if the API is not on port 8000, update `VITE_API_BASE_URL` in `frontend/.env` and restart `npm run dev`.
 
-### Try it
+### Using the dashboard
 
-1. Click **Select File**, choose a file under 10 MB and click **Upload File**.
-2. The file appears in **Uploaded Files** as `Pending`. Images (JPG, PNG, GIF, WebP, SVG, AVIF, BMP) show a thumbnail; other files show a file icon.
-3. Within about a minute the scheduler publishes it, the worker processes it, and the status changes to `Completed`. The list refreshes itself every 5 seconds.
-4. Click the download icon to save the original file to your computer, or the trash icon to delete it from the app and from S3.
+1. Drag a file (up to 10 MB) onto the upload card, or click **Click to browse**, then click **Upload file**.
+2. The file appears in the **Files** list as `Pending`, and the totals at the top update. Images (JPG, PNG, GIF, WebP, SVG, AVIF, BMP) show a thumbnail; other files show a file icon.
+3. Within about a minute the scheduler publishes it, the worker processes it, and the status changes to `Completed`. The dashboard refreshes itself every 5 seconds (or click **Refresh**).
+4. Use the search box and the **All / In progress / Completed / Failed** filters to find files.
+5. Click the download icon to save the original file to your computer, the retry icon to re-queue a failed file, or the trash icon to delete it from the app and from S3.
 
 ### Other frontend commands
 
@@ -466,7 +482,8 @@ Backend (`.env`) – the values specific to this project:
 | `AWS_BUCKET` | `my-file-processing-bucket` | S3 bucket for uploads and results. |
 | `SQS_PREFIX` | `https://sqs.ap-south-1.amazonaws.com/123456789012` | SQS queue URL without the queue name. |
 | `SQS_QUEUE` | `file-processing-queue` | SQS queue name. |
-| `DOCKER_APP_PORT`, `DOCKER_ADMINER_PORT`, `DOCKER_DB_PORT` | `8000`, `8080`, `3306` | Host ports used by Docker. |
+| `DOCKER_FRONTEND_PORT`, `DOCKER_APP_PORT`, `DOCKER_ADMINER_PORT`, `DOCKER_DB_PORT` | `5173`, `8000`, `8080`, `3306` | Host ports used by Docker. |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated browser origins allowed to call the API. Set automatically inside Docker. |
 | `DOCKER_DB_DATABASE`, `DOCKER_DB_USERNAME`, `DOCKER_DB_PASSWORD`, `DOCKER_DB_ROOT_PASSWORD` | `sqs_file_processing`, `laravel`, `secret`, `root` | MySQL credentials created by Docker. Change them before the first `docker compose up`; they are only applied when the MySQL volume is created. |
 | `DOCKER_UID`, `DOCKER_GID` | `1000` | Linux only: your user and group IDs. |
 
@@ -474,7 +491,7 @@ Frontend (`frontend/.env`):
 
 | Variable | Example | Description |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:8000/api` | Base URL of the Laravel API. |
+| `VITE_API_BASE_URL` | `http://localhost:8000/api` | Base URL of the Laravel API. Set automatically inside Docker; only needed in `frontend/.env` without Docker. |
 
 ---
 
@@ -627,7 +644,7 @@ Usually S3 rejected the upload (wrong credentials, bucket name or region). Check
 When calling the API from Postman or curl, add an `Idempotency-Key` header containing a UUID.
 
 **The frontend says "Unable to load files" or the browser console shows a CORS error**
-Make sure the API is running on the address in `frontend/.env`, and that you opened the app on `http://localhost:5173` (the origin allowed in `config/cors.php`).
+Check that the API is up (http://localhost:8000/up) and that you opened the dashboard on an origin listed in `CORS_ALLOWED_ORIGINS` (by default `http://localhost:5173`). With Docker, see `docker compose logs frontend app`.
 
 **`The route api/files could not be found` when opening the URL in a browser**
 A browser address bar sends `GET`. `GET /api/files` lists files; uploading requires `POST`. If even `GET` returns this, run `php artisan route:clear`.
@@ -636,4 +653,4 @@ A browser address bar sends `GET`. `GET /api/files` lists files; uploading requi
 Workers keep code in memory. Run `docker compose restart queue scheduler`, or restart `php artisan queue:work`.
 
 **Port already in use when starting Docker**
-Change `DOCKER_APP_PORT`, `DOCKER_ADMINER_PORT` or `DOCKER_DB_PORT` in `.env`, then run `docker compose up -d` again.
+Change `DOCKER_FRONTEND_PORT`, `DOCKER_APP_PORT`, `DOCKER_ADMINER_PORT` or `DOCKER_DB_PORT` in `.env`, then run `docker compose up -d` again. If 5173 is taken by an `npm run dev` you started yourself, stop that instead.

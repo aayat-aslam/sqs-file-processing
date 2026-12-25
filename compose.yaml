@@ -31,6 +31,7 @@ services:
       <<: *db-env
       CONTAINER_ROLE: app
       RUN_MIGRATIONS: "true"
+      CORS_ALLOWED_ORIGINS: http://localhost:${DOCKER_FRONTEND_PORT:-5173},http://127.0.0.1:${DOCKER_FRONTEND_PORT:-5173}
     healthcheck:
       test: ["CMD", "test", "-f", "/tmp/app-ready"]
       interval: 5s
@@ -74,6 +75,25 @@ services:
       - sqs
     restart: unless-stopped
 
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["sh", "-c", "npm install --no-save --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173 --strictPort"]
+    ports:
+      - "${DOCKER_FRONTEND_PORT:-5173}:5173"
+    environment:
+      # The browser calls the API, so this is the host URL of the nginx service.
+      VITE_API_BASE_URL: http://localhost:${DOCKER_APP_PORT:-8000}/api
+    volumes:
+      - ./frontend:/app
+      # Linux packages for the container; keeps the host's macOS/Windows node_modules separate.
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - nginx
+    networks:
+      - sqs
+    restart: unless-stopped
+
   mysql:
     image: mysql:8.4
     ports:
@@ -113,3 +133,4 @@ networks:
 
 volumes:
   mysql-data:
+  frontend-node-modules:

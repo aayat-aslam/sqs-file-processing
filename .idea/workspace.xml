@@ -4,17 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Files: upgrade: update delete confirmation message">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Controllers/FileUploadController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Http/Resources/ProcessedFileResource.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Resources/ProcessedFileResource.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Models/ProcessedFile.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/ProcessedFile.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/FileList.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/index.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/routes/api.php" beforeDir="false" afterPath="$PROJECT_DIR$/routes/api.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/Feature/FileApiTest.php" beforeDir="false" afterPath="$PROJECT_DIR$/tests/Feature/FileApiTest.php" afterDir="false" />
-    </list>
+    <list default="true" id="66659cde-b848-4a5f-b2a1-2d17baeaa097" name="Changes" comment="Docs: Add dashboard screenshot to README&#10;&#10;- Add docs/images/dashboard.png (captured with sample data)&#10;- Show the screenshot under the project description in the README" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -25,7 +15,7 @@
     <execution />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="85" />
+    <option name="cachedIndexableFilesCount" value="115" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FileTemplateManagerImpl">
@@ -301,6 +291,7 @@
       <workItem from="1798097127514" duration="691000" />
       <workItem from="1798104413826" duration="7194000" />
       <workItem from="1798127271420" duration="5040000" />
+      <workItem from="1798193484156" duration="1115000" />
     </task>
     <task id="LOCAL-00001" summary="auto create file of ide have been added">
       <option name="closed" value="true" />
@@ -422,7 +413,31 @@
       <option name="project" value="LOCAL" />
       <updated>1798132611977</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="Files: feat: Show image thumbnails in the file list&#10;&#10;- Add GET /api/files/{uuid}/thumbnail: redirects to a short-lived signed&#10;  S3 URL that serves the original inline with the correct image content&#10;  type (S3 stores uploads as application/octet-stream)&#10;- Add thumbnail_url to the file resource for previewable image types&#10;  (jpg, png, gif, webp, svg, avif, bmp)&#10;- Add FileThumbnail component: image preview with a file-icon fallback&#10;  for non-images or failed loads; the stable src avoids reloading&#10;  thumbnails on every list refresh&#10;- Document the thumbnail endpoint in the README&#10;- Add tests for thumbnail URLs, the redirect and non-image files">
+      <option name="closed" value="true" />
+      <created>1798193648913</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1798193648913</updated>
+    </task>
+    <task id="LOCAL-00017" summary="Frontend: feat: Redesign the dashboard&#10;&#10;- New layout: sticky top bar with live status and refresh, stats tiles,&#10;  and a two-column upload / files grid that stacks on smaller screens&#10;- Upload card with drag-and-drop, keyboard support and a client-side&#10;  10 MB check&#10;- File list with search, status filters, relative upload times, failure&#10;  reasons, icon actions, loading skeletons and empty states&#10;- Replace alert() with toast notifications&#10;- Restyle with CSS design tokens; spinning processing badge, visible&#10;  focus rings and reduced-motion support&#10;- Add meta.status_counts to GET /api/files so stats cover all files,&#10;  with a test">
+      <option name="closed" value="true" />
+      <created>1798194028963</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1798194028963</updated>
+    </task>
+    <task id="LOCAL-00018" summary="Docs: Add dashboard screenshot to README&#10;&#10;- Add docs/images/dashboard.png (captured with sample data)&#10;- Show the screenshot under the project description in the README">
+      <option name="closed" value="true" />
+      <created>1798194219564</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1798194219564</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -443,6 +458,9 @@
     <MESSAGE value="Files: feat: Download the original uploaded file to disk&#10;&#10;- Sign the S3 download URL for the original upload with&#10;  Content-Disposition: attachment and the original filename, so the&#10;  browser saves it instead of opening it in a new tab&#10;- Return the filename with the download URL&#10;- FileList: trigger the download in place instead of opening a new tab&#10;- Update download test for the original file and attachment disposition" />
     <MESSAGE value="Files: feat: Add delete button that removes files from S3 and the database&#10;&#10;- Add DELETE /api/files/{uuid}: deletes the original and processed&#10;  objects from S3, then the processed_files row and its outbox messages&#10;- Delete from S3 inside the locked transaction so an AWS failure keeps&#10;  the record for retry; reject with 409 while a worker holds the lease&#10;- ProcessFileJob: skip messages for files that were deleted&#10;- FileList: add a confirm-before-delete trash button (hidden while&#10;  processing) and remove the row on success&#10;- Document the delete endpoint in the README&#10;- Add tests for delete, lease conflict, expired lease and deleted-file jobs" />
     <MESSAGE value="Files: upgrade: update delete confirmation message" />
-    <option name="LAST_COMMIT_MESSAGE" value="Files: upgrade: update delete confirmation message" />
+    <MESSAGE value="Files: feat: Show image thumbnails in the file list&#10;&#10;- Add GET /api/files/{uuid}/thumbnail: redirects to a short-lived signed&#10;  S3 URL that serves the original inline with the correct image content&#10;  type (S3 stores uploads as application/octet-stream)&#10;- Add thumbnail_url to the file resource for previewable image types&#10;  (jpg, png, gif, webp, svg, avif, bmp)&#10;- Add FileThumbnail component: image preview with a file-icon fallback&#10;  for non-images or failed loads; the stable src avoids reloading&#10;  thumbnails on every list refresh&#10;- Document the thumbnail endpoint in the README&#10;- Add tests for thumbnail URLs, the redirect and non-image files" />
+    <MESSAGE value="Frontend: feat: Redesign the dashboard&#10;&#10;- New layout: sticky top bar with live status and refresh, stats tiles,&#10;  and a two-column upload / files grid that stacks on smaller screens&#10;- Upload card with drag-and-drop, keyboard support and a client-side&#10;  10 MB check&#10;- File list with search, status filters, relative upload times, failure&#10;  reasons, icon actions, loading skeletons and empty states&#10;- Replace alert() with toast notifications&#10;- Restyle with CSS design tokens; spinning processing badge, visible&#10;  focus rings and reduced-motion support&#10;- Add meta.status_counts to GET /api/files so stats cover all files,&#10;  with a test" />
+    <MESSAGE value="Docs: Add dashboard screenshot to README&#10;&#10;- Add docs/images/dashboard.png (captured with sample data)&#10;- Show the screenshot under the project description in the README" />
+    <option name="LAST_COMMIT_MESSAGE" value="Docs: Add dashboard screenshot to README&#10;&#10;- Add docs/images/dashboard.png (captured with sample data)&#10;- Show the screenshot under the project description in the README" />
   </component>
 </project>
