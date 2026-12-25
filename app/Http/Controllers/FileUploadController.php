@@ -101,9 +101,19 @@ class FileUploadController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $statusCounts = ProcessedFile::query()
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
         return ProcessedFileResource::collection(
             ProcessedFile::query()->latest('id')->paginate(20)
-        );
+        )->additional([
+            'meta' => [
+                'status_counts' => collect(['pending', 'processing', 'completed', 'failed'])
+                    ->mapWithKeys(fn (string $status): array => [$status => (int) ($statusCounts[$status] ?? 0)]),
+            ],
+        ]);
     }
 
     /**

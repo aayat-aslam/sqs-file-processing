@@ -102,6 +102,24 @@ class FileApiTest extends TestCase
             ->assertJsonPath('data.1.file_uuid', $older->file_uuid);
     }
 
+    public function test_index_includes_status_counts_across_all_pages(): void
+    {
+        ProcessedFile::factory()->count(22)->create();
+        ProcessedFile::factory()->completed()->count(3)->create();
+        ProcessedFile::factory()->failed()->create();
+
+        $this->getJson('/api/files')
+            ->assertOk()
+            ->assertJsonCount(20, 'data')
+            ->assertJsonPath('meta.total', 26)
+            ->assertJsonPath('meta.status_counts', [
+                'pending' => 22,
+                'processing' => 0,
+                'completed' => 3,
+                'failed' => 1,
+            ]);
+    }
+
     public function test_show_returns_file(): void
     {
         $file = ProcessedFile::factory()->create();
