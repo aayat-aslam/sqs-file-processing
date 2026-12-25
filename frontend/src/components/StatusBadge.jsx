@@ -30,7 +30,7 @@ export default function StatusBadge({ status }) {
 
     return (
         <span className={`status-badge ${item.className}`}>
-            <Icon size={15} />
+            <Icon size={14} className={status === "processing" ? "spin" : undefined} />
             {item.label}
         </span>
     );
